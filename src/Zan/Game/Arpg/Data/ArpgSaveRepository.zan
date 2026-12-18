@@ -172,10 +172,10 @@ public class ArpgSaveRepository : IDisposable {
             row.hero_direction,
             row.hero_level,
             row.hero_hp,
-            row.hero_mp)
-            .SetProgress(
-                row.hero_experience,
-                row.hero_rage);
+            row.hero_mp);
+        state.SetProgress(
+            row.hero_experience,
+            row.hero_rage);
 
         List<ArpgSaveItemEntity> items = db.Select<ArpgSaveItemEntity>()
             .Where(a => a.slot == slot)

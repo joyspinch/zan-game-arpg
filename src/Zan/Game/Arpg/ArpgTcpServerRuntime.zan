@@ -44,21 +44,24 @@ public class ArpgTcpServerRuntime : IDisposable {
         s.config = config;
         s.events = events;
         s.listener = Socket.CreateTcp();
-        if (s.listener < 0) { return null; }
+        if (s.listener < 0) { s.Dispose(); return null; }
         Socket.SetReuseAddr(s.listener);
         int bindResult = Socket.Bind(s.listener, bindHost, config.Port());
         if (bindResult != 0) {
             Socket.Close(s.listener);
+            s.Dispose();
             return null;
         }
         int listenResult = Socket.Listen(s.listener, 16);
         if (listenResult != 0) {
             Socket.Close(s.listener);
+            s.Dispose();
             return null;
         }
         int nonBlockingResult = Socket.SetNonBlocking(s.listener);
         if (nonBlockingResult != 0) {
             Socket.Close(s.listener);
+            s.Dispose();
             return null;
         }
         s.running = true;
