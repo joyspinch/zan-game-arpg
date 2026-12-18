@@ -1,0 +1,42 @@
+{
+  "arpg_database": {
+    "arc": true,
+    "out": "tests/conformance/arpg_database.out",
+    "src": "tests/conformance/arpg_database.zan"
+  },
+  "arpg_formula": {
+    "arc": true,
+    "out": "tests/conformance/arpg_formula.out",
+    "src": "tests/conformance/arpg_formula.zan"
+  },
+  "arpg_net": {
+    "arc": true,
+    "out": "tests/conformance/arpg_net.out",
+    "src": "tests/conformance/arpg_net.zan"
+  },
+  "arpg_net_runtime": {
+    "arc": true,
+    "out": "tests/conformance/arpg_net_runtime.out",
+    "src": "tests/conformance/arpg_net_runtime.zan"
+  },
+  "arpg_save_repository": {
+    "arc": true,
+    "out": "tests/conformance/arpg_save_repository.out",
+    "src": "tests/conformance/arpg_save_repository.zan"
+  },
+  "arpg_tween": {
+    "arc": true,
+    "out": "tests/conformance/arpg_tween.out",
+    "src": "tests/conformance/arpg_tween.zan"
+  },
+  "arpg_ui_runtime": {
+    "arc": true,
+    "out": "tests/conformance/arpg_ui_runtime.out",
+    "src": "tests/conformance/arpg_ui_runtime.zan"
+  },
+  "opt_wave36_core": {
+    "arc": true,
+    "out": "tests/conformance/opt_wave36_core.out",
+    "src": "tests/conformance/opt_wave36_core.zan"
+  }
+}
