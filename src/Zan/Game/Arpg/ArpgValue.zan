@@ -153,8 +153,9 @@ public class ArpgValue {
             if (dot < 0) {
                 return cur.GetSlicePtr(pp, pos, end);
             }
-            cur = cur.GetSlicePtr(pp, pos, dot);
-            if (cur == null) { return null; }
+            ArpgValue nextCur = cur.GetSlicePtr(pp, pos, dot);
+            if (nextCur == null) { return null; }
+            cur = nextCur;
             pos = dot + 1;
         }
         return cur;
