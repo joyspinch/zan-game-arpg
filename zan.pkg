@@ -4,7 +4,7 @@ version = "1.0.0"
 description = "ARPG gameplay, Diablo/Legend-style combat, equipment affixes, inventory, and skills"
 author = "Zan Team"
 license = "MIT"
-capabilities = ["Clipboard", "File", "Native", "Net", "Process", "Registry"]
+capabilities = ["Native", "Net"]
 
 [dependencies]
 Zan.Data = { version = "^1.0.0", source = "github:joyspinch/zan-data#main" }
