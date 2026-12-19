@@ -1,7 +1,7 @@
 namespace Zan.Game.Arpg;
 
 // ArpgValue 对象形态下的单个键值属性。
-public class ArpgProperty {
+public struct ArpgProperty {
     // 属性名。
     public string key;
     // 属性值。

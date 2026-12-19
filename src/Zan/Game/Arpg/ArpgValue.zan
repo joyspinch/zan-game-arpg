@@ -172,7 +172,7 @@ public class ArpgValue {
         if (index < 0) {
             this.properties.Add(new ArpgProperty(key, newValue));
         } else {
-            this.properties[index].propertyValue = newValue;
+            this.properties[index] = new ArpgProperty(key, newValue);
         }
     }
 
