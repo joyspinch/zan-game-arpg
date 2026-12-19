@@ -115,33 +115,31 @@ public class ArpgValue {
         return -1;
     }
 
-    internal ArpgValue GetSlicePtr(nint pathPtr, int start, int end) {
+    internal ArpgValue GetSlice(string path, int start, int end) {
         if (this.kind != ArpgValueKind.Object()) { return null; }
         int len = end - start;
         int n = this.properties.Count;
-        nint segPtr = pathPtr + (nint)start;
         for (int i = 0; i < n; i = i + 1) {
             if (this.properties[i].key.Length == len
-                && NativeMemory.Compare((nint)this.properties[i].key, segPtr, len) == 0) {
+                && Buffer.SequenceEqual(this.properties[i].key, 0, path, start, len)) {
                 return this.properties[i].propertyValue;
             }
         }
         return null;
     }
 
-    // 零分配迭代解析点分路径片段 path[start..end)（Span + NativeMemory.Compare）。
+    // 零分配迭代解析点分路径片段 path[start..end)（Span + Buffer.SequenceEqual）。
     internal ArpgValue ResolveSlice(string path, int start, int end) {
         if (path == null || start >= end) { return this; }
-        nint pp = (nint)path;
-        Span<byte> sp = new Span<byte>(pp, end);
+        Span<byte> sp = new Span<byte>((nint)path, end);
         int dot = -1;
         for (int i = start; i < end; i = i + 1) {
             if (sp[i] == 46) { dot = i; break; }
         }
         if (dot < 0) {
-            return this.GetSlicePtr(pp, start, end);
+            return this.GetSlice(path, start, end);
         }
-        ArpgValue cur = this.GetSlicePtr(pp, start, dot);
+        ArpgValue cur = this.GetSlice(path, start, dot);
         if (cur == null) { return null; }
         int pos = dot + 1;
         if (pos == end) { return cur; }
@@ -151,9 +149,9 @@ public class ArpgValue {
                 if (sp[i] == 46) { dot = i; break; }
             }
             if (dot < 0) {
-                return cur.GetSlicePtr(pp, pos, end);
+                return cur.GetSlice(path, pos, end);
             }
-            ArpgValue nextCur = cur.GetSlicePtr(pp, pos, dot);
+            ArpgValue nextCur = cur.GetSlice(path, pos, dot);
             if (nextCur == null) { return null; }
             cur = nextCur;
             pos = dot + 1;

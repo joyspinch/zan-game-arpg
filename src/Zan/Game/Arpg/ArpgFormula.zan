@@ -128,7 +128,7 @@ public class ArpgFormula {
             this.valid = false;
             return "";
         }
-        return NativeMemory.GetString(tp, start, idx - start);
+        return this.text.Substring(start, idx - start);
     }
 
     // 解析属性引用：a.前缀取左属性表，b.前缀取右属性表（截断取
@@ -136,15 +136,14 @@ public class ArpgFormula {
     public int Attribute(string name) {
         int n = name.Length;
         if (n > 2) {
-            nint np = (nint)name;
-            Span<byte> sp = new Span<byte>(np, n);
+            Span<byte> sp = new Span<byte>((nint)name, n);
             if (sp[1] == 46) {
                 int c0 = (int)sp[0];
                 if (c0 == 97 && this.leftAttrs != null) {
-                    return (int)this.leftAttrs.GetCustomPtr(np, 2, n - 2);
+                    return (int)this.leftAttrs.GetCustomSlice(name, 2, n - 2);
                 }
                 if (c0 == 98 && this.rightAttrs != null) {
-                    return (int)this.rightAttrs.GetCustomPtr(np, 2, n - 2);
+                    return (int)this.rightAttrs.GetCustomSlice(name, 2, n - 2);
                 }
             }
         }
@@ -227,11 +226,11 @@ public class ArpgFormula {
                 int c0 = (int)sp[nameStart];
                 if (c0 == 97 && this.leftAttrs != null) {
                     this.evalDepth = this.evalDepth - 1;
-                    return (int)this.leftAttrs.GetCustomPtr(tp, nameStart + 2, nameLen - 2);
+                    return (int)this.leftAttrs.GetCustomSlice(this.text, nameStart + 2, nameLen - 2);
                 }
                 if (c0 == 98 && this.rightAttrs != null) {
                     this.evalDepth = this.evalDepth - 1;
-                    return (int)this.rightAttrs.GetCustomPtr(tp, nameStart + 2, nameLen - 2);
+                    return (int)this.rightAttrs.GetCustomSlice(this.text, nameStart + 2, nameLen - 2);
                 }
             }
             this.valid = false;

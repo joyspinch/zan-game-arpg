@@ -37,15 +37,15 @@ public class ArpgTemplateParser {
         if (cap < need) { cap = need; }
         byte[] next = new byte[cap];
         if (this.outLen > 0) {
-            NativeMemory.Copy((nint)next, (nint)this.outBuf, this.outLen);
+            Buffer.BlockCopy(this.outBuf, 0, next, 0, this.outLen);
         }
         this.outBuf = next;
     }
 
-    private void AppendSlice(nint srcPtr, int start, int count) {
+    private void AppendSlice(string src, int start, int count) {
         if (count <= 0) { return; }
         this.EnsureOut(count);
-        NativeMemory.Copy((nint)this.outBuf + (nint)this.outLen, srcPtr + (nint)start, count);
+        Buffer.CopyString(src, start, this.outBuf, this.outLen, count);
         this.outLen = this.outLen + count;
     }
 
@@ -55,7 +55,7 @@ public class ArpgTemplateParser {
             if (val.textValue == null || val.textValue.Length == 0) { return; }
             int n = val.textValue.Length;
             this.EnsureOut(n);
-            NativeMemory.Copy((nint)this.outBuf + (nint)this.outLen, (nint)val.textValue, n);
+            Buffer.CopyString(val.textValue, 0, this.outBuf, this.outLen, n);
             this.outLen = this.outLen + n;
             return;
         }
@@ -87,7 +87,7 @@ public class ArpgTemplateParser {
                     this.outLen = pos;
                     return;
                 }
-            } else if (d == 0.0 && NativeMemory.AsI64(d) == 0L) {
+            } else if (d == 0.0 && BitConverter.DoubleToInt64Bits(d) == 0L) {
                 this.EnsureOut(1);
                 this.outBuf[this.outLen] = 48;
                 this.outLen = this.outLen + 1;
@@ -97,7 +97,7 @@ public class ArpgTemplateParser {
             int nn = ns.Length;
             if (nn > 0) {
                 this.EnsureOut(nn);
-                NativeMemory.Copy((nint)this.outBuf + (nint)this.outLen, (nint)ns, nn);
+                Buffer.CopyString(ns, 0, this.outBuf, this.outLen, nn);
                 this.outLen = this.outLen + nn;
             }
             return;
@@ -105,11 +105,11 @@ public class ArpgTemplateParser {
         if (k == ArpgValueKind.Boolean()) {
             if (val.boolValue) {
                 this.EnsureOut(4);
-                NativeMemory.Copy((nint)this.outBuf + (nint)this.outLen, (nint)"true", 4);
+                Buffer.CopyString("true", 0, this.outBuf, this.outLen, 4);
                 this.outLen = this.outLen + 4;
             } else {
                 this.EnsureOut(5);
-                NativeMemory.Copy((nint)this.outBuf + (nint)this.outLen, (nint)"false", 5);
+                Buffer.CopyString("false", 0, this.outBuf, this.outLen, 5);
                 this.outLen = this.outLen + 5;
             }
         }
@@ -121,15 +121,14 @@ public class ArpgTemplateParser {
         if (position < 0 || position + n > text.Length) {
             return false;
         }
-        return NativeMemory.Compare((nint)text + (nint)position, (nint)prefix, n) == 0;
+        return Buffer.SequenceEqual(text, position, prefix, 0, n);
     }
 
     // 去除 text 两端的空格/制表/回车/换行字符。
     public static string Trim(string text) {
         int n = text.Length;
         if (n == 0) { return text; }
-        nint tp = (nint)text;
-        Span<byte> sp = new Span<byte>(tp, n);
+        Span<byte> sp = new Span<byte>((nint)text, n);
         int start = 0;
         int end = n;
         while (start < end) {
@@ -143,7 +142,7 @@ public class ArpgTemplateParser {
             end = end - 1;
         }
         if (start == 0 && end == n) { return text; }
-        return NativeMemory.GetString(tp, start, end - start);
+        return text.Substring(start, end - start);
     }
 
     // 从 start 起查找 token 首次出现的下标；找不到返回 -1。
@@ -200,7 +199,7 @@ public class ArpgTemplateParser {
                 return neg ? (double)(-acc) : (double)acc;
             }
         }
-        return NativeMemory.GetString((nint)text, start, end - start).ToDouble();
+        return text.Substring(start, end - start).ToDouble();
     }
 
     // 判断 text 是否形如数值字面量（可选 +/- 前缀、数字与小数点，
@@ -211,11 +210,11 @@ public class ArpgTemplateParser {
         return ArpgTemplateParser.LooksNumericSpan(new Span<byte>((nint)text, n), 0, n);
     }
 
-    // 零分配求值操作数切片（全标量 out，无 string ARC retain/release）。
+    // 零分配求值操作数切片（string+offset+len 视图，无子串分配）。
     private void EvalOperandSlice(
         string src, Span<byte> sp, int start, int end,
         out int kind, out double numVal, out bool boolVal,
-        out nint strPtr, out int strLen
+        out string strSrc, out int strOff, out int strLen
     ) {
         while (start < end) {
             int c = (int)sp[start];
@@ -231,7 +230,8 @@ public class ArpgTemplateParser {
         kind = ArpgValueKind.Null();
         numVal = 0.0;
         boolVal = false;
-        strPtr = (nint)0;
+        strSrc = "";
+        strOff = 0;
         strLen = 0;
 
         if (len >= 2) {
@@ -244,14 +244,16 @@ public class ArpgTemplateParser {
                 numVal = resolved.numberValue;
                 boolVal = resolved.boolValue;
                 if (kind == ArpgValueKind.Text() && resolved.textValue != null) {
-                    strPtr = (nint)resolved.textValue;
+                    strSrc = resolved.textValue;
+                    strOff = 0;
                     strLen = resolved.textValue.Length;
                 }
                 return;
             }
             if ((first == 39 && last == 39) || (first == 34 && last == 34)) {
                 kind = ArpgValueKind.Text();
-                strPtr = (nint)src + (nint)(start + 1);
+                strSrc = src;
+                strOff = start + 1;
                 strLen = len - 2;
                 return;
             }
@@ -272,15 +274,16 @@ public class ArpgTemplateParser {
             return;
         }
         kind = ArpgValueKind.Text();
-        strPtr = (nint)src + (nint)start;
+        strSrc = src;
+        strOff = start;
         strLen = len;
     }
 
-    private static double OperandAsNumber(int kind, double numVal, bool boolVal, nint strPtr, int strLen) {
+    private static double OperandAsNumber(int kind, double numVal, bool boolVal, string strSrc, int strOff, int strLen) {
         if (kind == ArpgValueKind.Number()) { return numVal; }
         if (kind == ArpgValueKind.Boolean()) { return boolVal ? 1.0 : 0.0; }
         if (kind == ArpgValueKind.Text() && strLen > 0) {
-            return NativeMemory.GetString(strPtr, 0, strLen).ToDouble();
+            return strSrc.Substring(strOff, strLen).ToDouble();
         }
         return 0.0;
     }
@@ -291,35 +294,35 @@ public class ArpgTemplateParser {
         string rSrc, Span<byte> rSp, int rStart, int rEnd,
         int opKind
     ) {
-        int lk = 0; double ln = 0.0; bool lb = false; nint lp = (nint)0; int ll = 0;
-        int rk = 0; double rn = 0.0; bool rb = false; nint rp = (nint)0; int rl = 0;
-        this.EvalOperandSlice(lSrc, lSp, lStart, lEnd, out lk, out ln, out lb, out lp, out ll);
-        this.EvalOperandSlice(rSrc, rSp, rStart, rEnd, out rk, out rn, out rb, out rp, out rl);
+        int lk = 0; double ln = 0.0; bool lb = false; string ls = ""; int lo = 0; int ll = 0;
+        int rk = 0; double rn = 0.0; bool rb = false; string rs = ""; int ro = 0; int rl = 0;
+        this.EvalOperandSlice(lSrc, lSp, lStart, lEnd, out lk, out ln, out lb, out ls, out lo, out ll);
+        this.EvalOperandSlice(rSrc, rSp, rStart, rEnd, out rk, out rn, out rb, out rs, out ro, out rl);
         bool numeric = lk == ArpgValueKind.Number() || rk == ArpgValueKind.Number();
         if (opKind == 1 || opKind == 2) {
             bool eq;
             if (numeric) {
-                eq = ArpgTemplateParser.OperandAsNumber(lk, ln, lb, lp, ll)
-                    == ArpgTemplateParser.OperandAsNumber(rk, rn, rb, rp, rl);
+                eq = ArpgTemplateParser.OperandAsNumber(lk, ln, lb, ls, lo, ll)
+                    == ArpgTemplateParser.OperandAsNumber(rk, rn, rb, rs, ro, rl);
             } else {
-                nint ap = (nint)0; int alen = 0;
-                if (lk == ArpgValueKind.Text()) { ap = lp; alen = ll; }
+                string astr = ""; int aoff = 0; int alen = 0;
+                if (lk == ArpgValueKind.Text()) { astr = ls; aoff = lo; alen = ll; }
                 else if (lk == ArpgValueKind.Boolean()) {
-                    if (lb) { ap = (nint)"true"; alen = 4; }
-                    else { ap = (nint)"false"; alen = 5; }
+                    if (lb) { astr = "true"; aoff = 0; alen = 4; }
+                    else { astr = "false"; aoff = 0; alen = 5; }
                 }
-                nint bp = (nint)0; int blen = 0;
-                if (rk == ArpgValueKind.Text()) { bp = rp; blen = rl; }
+                string bstr = ""; int boff = 0; int blen = 0;
+                if (rk == ArpgValueKind.Text()) { bstr = rs; boff = ro; blen = rl; }
                 else if (rk == ArpgValueKind.Boolean()) {
-                    if (rb) { bp = (nint)"true"; blen = 4; }
-                    else { bp = (nint)"false"; blen = 5; }
+                    if (rb) { bstr = "true"; boff = 0; blen = 4; }
+                    else { bstr = "false"; boff = 0; blen = 5; }
                 }
-                eq = alen == blen && (alen == 0 || NativeMemory.Compare(ap, bp, alen) == 0);
+                eq = alen == blen && (alen == 0 || Buffer.SequenceEqual(astr, aoff, bstr, boff, alen));
             }
             return opKind == 1 ? eq : !eq;
         }
-        double lv = ArpgTemplateParser.OperandAsNumber(lk, ln, lb, lp, ll);
-        double rv = ArpgTemplateParser.OperandAsNumber(rk, rn, rb, rp, rl);
+        double lv = ArpgTemplateParser.OperandAsNumber(lk, ln, lb, ls, lo, ll);
+        double rv = ArpgTemplateParser.OperandAsNumber(rk, rn, rb, rs, ro, rl);
         if (opKind == 3) { return lv > rv; }
         if (opKind == 4) { return lv >= rv; }
         if (opKind == 5) { return lv < rv; }
@@ -343,7 +346,7 @@ public class ArpgTemplateParser {
                 return resolved;
             }
             if ((first == 39 && last == 39) || (first == 34 && last == 34)) {
-                return ArpgValue.Text(NativeMemory.GetString((nint)newValue, 1, n - 2));
+                return ArpgValue.Text(newValue.Substring(1, n - 2));
             }
         }
         if (newValue == "true") { return ArpgValue.Boolean(true); }
@@ -419,14 +422,14 @@ public class ArpgTemplateParser {
         else if (pLt >= 0) { idx = pLt; opLen = 1; opKind = 5; }
 
         if (idx < 0) {
-            int k = 0; double nv = 0.0; bool bv = false; nint sp0 = (nint)0; int slen = 0;
-            this.EvalOperandSlice(src, sp, start, end, out k, out nv, out bv, out sp0, out slen);
+            int k = 0; double nv = 0.0; bool bv = false; string ss0 = ""; int soff0 = 0; int slen = 0;
+            this.EvalOperandSlice(src, sp, start, end, out k, out nv, out bv, out ss0, out soff0, out slen);
             if (k == ArpgValueKind.Boolean()) { return bv; }
             if (k == ArpgValueKind.Number()) { return nv != 0.0; }
             if (k == ArpgValueKind.Text()) {
                 if (slen == 0) { return false; }
-                if (slen == 1 && NativeMemory.Compare(sp0, (nint)"0", 1) == 0) { return false; }
-                if (slen == 5 && NativeMemory.Compare(sp0, (nint)"false", 5) == 0) { return false; }
+                if (slen == 1 && Buffer.SequenceEqual(ss0, soff0, "0", 0, 1)) { return false; }
+                if (slen == 5 && Buffer.SequenceEqual(ss0, soff0, "false", 0, 5)) { return false; }
                 return true;
             }
             return false;
@@ -528,14 +531,14 @@ public class ArpgTemplateParser {
 
     private void ParseConditionalInto(
         string condSrc, Span<byte> condSp, int condStart, int condEnd,
-        string src, nint srcPtr, Span<byte> sp, int n
+        string src, Span<byte> sp, int n
     ) {
         bool selected = this.EvaluateConditionSlice(condSrc, condSp, condStart, condEnd);
         int term = 0;
         int nextCs = 0;
         int nextCe = 0;
         if (selected) {
-            this.ParseSectionInto(src, srcPtr, sp, n, out term, out nextCs, out nextCe);
+            this.ParseSectionInto(src, sp, n, out term, out nextCs, out nextCe);
         } else {
             this.SkipSection(sp, n, out term, out nextCs, out nextCe);
         }
@@ -543,14 +546,14 @@ public class ArpgTemplateParser {
         while (term == ArpgTemplateTerminator.ElseIf()) {
             if (!selected && this.EvaluateConditionSlice(src, sp, nextCs, nextCe)) {
                 selected = true;
-                this.ParseSectionInto(src, srcPtr, sp, n, out term, out nextCs, out nextCe);
+                this.ParseSectionInto(src, sp, n, out term, out nextCs, out nextCe);
             } else {
                 this.SkipSection(sp, n, out term, out nextCs, out nextCe);
             }
         }
         if (term == ArpgTemplateTerminator.Else()) {
             if (!selected) {
-                this.ParseSectionInto(src, srcPtr, sp, n, out term, out nextCs, out nextCe);
+                this.ParseSectionInto(src, sp, n, out term, out nextCs, out nextCe);
             } else {
                 this.SkipSection(sp, n, out term, out nextCs, out nextCe);
             }
@@ -558,7 +561,7 @@ public class ArpgTemplateParser {
     }
 
     private void ParseSectionInto(
-        string src, nint srcPtr, Span<byte> sp, int n,
+        string src, Span<byte> sp, int n,
         out int term, out int condStart, out int condEnd
     ) {
         int pos = this.position;
@@ -572,11 +575,11 @@ public class ArpgTemplateParser {
             if (c == 123) {
                 int tag = ArpgTemplateParser.MatchTag(sp, pos, n);
                 if (tag == 2) {
-                    if (pos > litStart) { this.AppendSlice(srcPtr, litStart, pos - litStart); }
+                    if (pos > litStart) { this.AppendSlice(src, litStart, pos - litStart); }
                     int close = -1;
                     for (int i = pos + 8; i < n; i = i + 1) { if (sp[i] == 125) { close = i; break; } }
                     if (close < 0) {
-                        this.AppendSlice(srcPtr, pos, n - pos);
+                        this.AppendSlice(src, pos, n - pos);
                         this.position = n;
                         return;
                     }
@@ -587,28 +590,28 @@ public class ArpgTemplateParser {
                     return;
                 }
                 if (tag == 3) {
-                    if (pos > litStart) { this.AppendSlice(srcPtr, litStart, pos - litStart); }
+                    if (pos > litStart) { this.AppendSlice(src, litStart, pos - litStart); }
                     term = ArpgTemplateTerminator.Else();
                     this.position = pos + 6;
                     return;
                 }
                 if (tag == 4) {
-                    if (pos > litStart) { this.AppendSlice(srcPtr, litStart, pos - litStart); }
+                    if (pos > litStart) { this.AppendSlice(src, litStart, pos - litStart); }
                     term = ArpgTemplateTerminator.End();
                     this.position = pos + 5;
                     return;
                 }
                 if (tag == 1) {
-                    if (pos > litStart) { this.AppendSlice(srcPtr, litStart, pos - litStart); }
+                    if (pos > litStart) { this.AppendSlice(src, litStart, pos - litStart); }
                     int close = -1;
                     for (int i = pos + 4; i < n; i = i + 1) { if (sp[i] == 125) { close = i; break; } }
                     if (close < 0) {
-                        this.AppendSlice(srcPtr, pos, n - pos);
+                        this.AppendSlice(src, pos, n - pos);
                         this.position = n;
                         return;
                     }
                     this.position = close + 1;
-                    this.ParseConditionalInto(src, sp, pos + 4, close, src, srcPtr, sp, n);
+                    this.ParseConditionalInto(src, sp, pos + 4, close, src, sp, n);
                     pos = this.position;
                     litStart = pos;
                     continue;
@@ -620,7 +623,7 @@ public class ArpgTemplateParser {
                 if (close < 0) {
                     pos = pos + 1;
                 } else {
-                    if (pos > litStart) { this.AppendSlice(srcPtr, litStart, pos - litStart); }
+                    if (pos > litStart) { this.AppendSlice(src, litStart, pos - litStart); }
                     ArpgValue resolved = this.source.ResolveSlice(src, pos + 1, close);
                     if (resolved != null) { this.AppendValue(resolved); }
                     pos = close + 1;
@@ -631,7 +634,7 @@ public class ArpgTemplateParser {
             }
         }
         if (pos > litStart) {
-            this.AppendSlice(srcPtr, litStart, pos - litStart);
+            this.AppendSlice(src, litStart, pos - litStart);
         }
         this.position = n;
     }
@@ -639,14 +642,13 @@ public class ArpgTemplateParser {
     internal string EvaluateAll() {
         int n = this.input.Length;
         this.InitOut(n);
-        nint srcPtr = (nint)this.input;
-        Span<byte> sp = new Span<byte>(srcPtr, n);
+        Span<byte> sp = new Span<byte>((nint)this.input, n);
         int term = 0;
         int cs = 0;
         int ce = 0;
-        this.ParseSectionInto(this.input, srcPtr, sp, n, out term, out cs, out ce);
+        this.ParseSectionInto(this.input, sp, n, out term, out cs, out ce);
         if (this.outLen == 0) { return ""; }
-        return NativeMemory.GetString((nint)this.outBuf, 0, this.outLen);
+        return Buffer.GetString(this.outBuf, 0, this.outLen);
     }
 
     // 求值一段 {if 条件}…{elseif}…{else}…{end} 分支，返回
@@ -654,13 +656,12 @@ public class ArpgTemplateParser {
     public string ParseConditional(string condition) {
         int n = this.input.Length;
         this.InitOut(64);
-        nint srcPtr = (nint)this.input;
-        Span<byte> sp = new Span<byte>(srcPtr, n);
+        Span<byte> sp = new Span<byte>((nint)this.input, n);
         int clen = condition.Length;
         Span<byte> condSp = new Span<byte>((nint)condition, clen);
-        this.ParseConditionalInto(condition, condSp, 0, clen, this.input, srcPtr, sp, n);
+        this.ParseConditionalInto(condition, condSp, 0, clen, this.input, sp, n);
         if (this.outLen == 0) { return ""; }
-        return NativeMemory.GetString((nint)this.outBuf, 0, this.outLen);
+        return Buffer.GetString(this.outBuf, 0, this.outLen);
     }
 
     // 从当前位置解析下一段：展开 `&path&` 占位符与嵌套 {if}，
@@ -669,15 +670,14 @@ public class ArpgTemplateParser {
     public ArpgTemplateSection ParseSection() {
         int n = this.input.Length;
         this.InitOut(n - this.position);
-        nint srcPtr = (nint)this.input;
-        Span<byte> sp = new Span<byte>(srcPtr, n);
+        Span<byte> sp = new Span<byte>((nint)this.input, n);
         int term = 0;
         int cs = 0;
         int ce = 0;
-        this.ParseSectionInto(this.input, srcPtr, sp, n, out term, out cs, out ce);
-        string text = this.outLen == 0 ? "" : NativeMemory.GetString((nint)this.outBuf, 0, this.outLen);
+        this.ParseSectionInto(this.input, sp, n, out term, out cs, out ce);
+        string text = this.outLen == 0 ? "" : Buffer.GetString(this.outBuf, 0, this.outLen);
         string cond = (term == ArpgTemplateTerminator.ElseIf() && ce > cs)
-            ? NativeMemory.GetString(srcPtr, cs, ce - cs)
+            ? this.input.Substring(cs, ce - cs)
             : "";
         return new ArpgTemplateSection(text, term, cond);
     }

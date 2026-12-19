@@ -105,13 +105,12 @@ public class ArpgAttributes {
         return 0.0;
     }
 
-    // 零分配按指针切片读取自定义属性数值（供 ArpgFormula 直接解析 a.xxx/b.xxx）。
-    internal double GetCustomPtr(nint textPtr, int start, int len) {
+    // 零分配按字符串切片读取自定义属性数值（供 ArpgFormula 直接解析 a.xxx/b.xxx）。
+    internal double GetCustomSlice(string text, int start, int len) {
         int n = this.custom.Count;
-        nint segPtr = textPtr + (nint)start;
         for (int i = 0; i < n; i = i + 1) {
             if (this.custom[i].name.Length == len
-                && NativeMemory.Compare((nint)this.custom[i].name, segPtr, len) == 0) {
+                && Buffer.SequenceEqual(this.custom[i].name, 0, text, start, len)) {
                 return this.custom[i].amount;
             }
         }
