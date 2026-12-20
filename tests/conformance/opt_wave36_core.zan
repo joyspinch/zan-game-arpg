@@ -63,11 +63,11 @@ class Program {
     static void TestAiEndpoints() {
         AiEndpoint a1 = AiEndpoint.Parse("https://api.openai.com/v1/chat/completions///");
         Check(a1 != null && a1.Tls() && a1.Host() == "api.openai.com" && a1.Port() == 443 && a1.Path() == "/v1/chat/completions", "ai a1");
-        Check(a1.Canonical() == "https://api.openai.com/v1/chat/completions" && !a1.Local(), "ai a1 canon");
+        Check(a1 != null && a1.Canonical() == "https://api.openai.com/v1/chat/completions" && !a1.Local(), "ai a1 canon");
 
         AiEndpoint a2 = AiEndpoint.Parse("http://127.0.0.1:11434/api/chat");
         Check(a2 != null && !a2.Tls() && a2.Host() == "127.0.0.1" && a2.Port() == 11434 && a2.Path() == "/api/chat" && a2.Local(), "ai a2");
-        Check(a2.Canonical() == "http://127.0.0.1:11434/api/chat", "ai a2 canon");
+        Check(a2 != null && a2.Canonical() == "http://127.0.0.1:11434/api/chat", "ai a2 canon");
 
         AiEndpoint a3 = AiEndpoint.Parse("https://[::1]:8443/v1");
         Check(a3 != null && a3.Host() == "::1" && a3.Port() == 8443 && a3.Local() && a3.Canonical() == "https://[::1]:8443/v1", "ai a3 ipv6");
