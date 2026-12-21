@@ -1,0 +1,48 @@
+using System;
+
+namespace Zan.Game.Arpg;
+
+// ARPG 引擎事件与控件回调委托集（单点声明，消除 43 个单行委托碎片文件）。
+public delegate void ArpgActorDamaged(ArpgActor source, ArpgActor target, double amount, bool critical);
+public delegate void ArpgActorDied(ArpgActor actor, ArpgActor killer);
+public delegate void ArpgBuffChanged(ArpgActor actor, ArpgBuffInstance buff, bool added);
+public delegate bool ArpgClosing();
+public delegate void ArpgControlActivated(string controlId);
+public delegate void ArpgControlCreated(string controlId);
+public delegate void ArpgControlCustomEvent(string controlId, string name, string payload);
+public delegate void ArpgControlDragged(string controlId, double deltaX, double deltaY);
+public delegate void ArpgControlFocusChanged(string controlId, bool focused);
+public delegate void ArpgControlLinkActivated(string controlId, string link);
+public delegate bool ArpgControlPointerChanged(string controlId, string nodeId, int button, int modifiers, double x, double y);
+public delegate void ArpgControlUpdated(string controlId, int deltaMilliseconds);
+public delegate void ArpgControlValueChanged(string controlId, double newValue);
+public delegate void ArpgFocusChanged(bool focused);
+public delegate void ArpgItemChanged(ArpgActor actor, ArpgItemDefinition item, int quantity);
+public delegate void ArpgItemUsed(ArpgActor actor, ArpgItemDefinition item);
+public delegate void ArpgKeyChanged(int keycode, bool alt, bool shift, bool control);
+public delegate void ArpgMapChanged(string previousMapId, string currentMapId, int portalId);
+public delegate void ArpgMenuChanged(string menuName, string itemName, string payload);
+public delegate void ArpgNodeCreated(string nodeId);
+public delegate void ArpgNodeCustomEvent(string nodeId, string name, string payload);
+public delegate void ArpgNodeFocusChanged(string nodeId, bool focused);
+public delegate bool ArpgNodePointerChanged(string nodeId, int button, int modifiers, double x, double y);
+public delegate void ArpgNodeUpdated(string nodeId, int deltaMilliseconds);
+public delegate void ArpgRichTextLinkChanged(string windowId, string controlId, string link);
+public delegate void ArpgServerClientChanged(ArpgServerClient client);
+public delegate void ArpgServerMessageReceived(ArpgServerClient client, ArpgMessage message);
+public delegate void ArpgServerStarted(ServerConfig config, string bindHost);
+public delegate bool ArpgServerStarting(string bindHost);
+public delegate void ArpgServerStopped(ServerConfig config);
+public delegate bool ArpgServerStopping();
+public delegate void ArpgSizeChanged(int width, int height);
+public delegate void ArpgSkillResolved(ArpgSkillCastResult result);
+public delegate void ArpgStarted();
+public delegate bool ArpgStarting(string arguments);
+public delegate bool ArpgSystemPrompt(int code, string message);
+public delegate void ArpgTimedEvent(string name, string payload, int deltaMilliseconds, int elapsedMilliseconds);
+public delegate void ArpgWindowCreated(string windowId);
+public delegate void ArpgWindowCustomEvent(string windowId, string name, string payload);
+public delegate bool ArpgWindowPointerChanged(string windowId, string controlId, int button, int modifiers, double x, double y);
+public delegate void ArpgWindowStateChanged(int state);
+public delegate void ArpgWindowUpdated(string windowId, int deltaMilliseconds);
+public delegate void ArpgWindowVisibilityChanged(string windowId);
