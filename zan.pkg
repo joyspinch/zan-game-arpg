@@ -3,7 +3,7 @@ namespace_root = "Zan.Game.Arpg"
 version = "1.0.0"
 description = "ARPG gameplay, Diablo/Legend-style combat, equipment affixes, inventory, and skills"
 author = "Zan Team"
-license = "MIT"
+license = "LicenseRef-Zan-MIT-Custom"
 capabilities = ["Native", "Net"]
 
 [dependencies]
