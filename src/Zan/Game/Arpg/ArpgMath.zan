@@ -7,9 +7,7 @@ namespace Zan.Game.Arpg;
 public class ArpgMath {
     // 返回 newValue 钳制到 [minimum, maximum] 后的结果（浮点版）。
     public static double ClampDouble(double newValue, double minimum, double maximum) {
-        if (newValue < minimum) { return minimum; }
-        if (newValue > maximum) { return maximum; }
-        return newValue;
+        return DetMath.Clamp(newValue, minimum, maximum);
     }
 
     // 返回两者中较大的整数；相等时返回 right。
