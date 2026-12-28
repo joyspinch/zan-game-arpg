@@ -1,0 +1,59 @@
+using System;
+using Zan.Game.Arpg;
+
+namespace Zan.Game.Arpg.Tests;
+
+public class ArpgV2Test {
+    public static int Main() {
+        ArpgRichTextDocument doc = ArpgRichText.ParseEvaluated(
+            "#R攻击+15#W\n#c(0xFFAA00FF)传说武器#item(sword_01, 2)#@open_shop,1|1,0x00FF00FF,0xFFFF00FF@点击购买@#p(icon_1,2,3,24,24)#z(8,8)#md(200)居中");
+        if (doc.RunCount() < 7) {
+            Console.WriteLine("FAIL runCount=" + doc.RunCount().ToString());
+            return 1;
+        }
+        ArpgRichTextRun r0 = doc.RunAt(0);
+        if (r0.Kind() != ArpgRichTextRunKind.Text() || r0.Text() != "攻击+15" || r0.Style().Color().Red() != 255) {
+            Console.WriteLine("FAIL r0");
+            return 2;
+        }
+        ArpgRichTextRun r1 = doc.RunAt(1);
+        if (r1.Kind() != ArpgRichTextRunKind.LineBreak()) {
+            Console.WriteLine("FAIL r1");
+            return 3;
+        }
+        bool foundItem = false;
+        bool foundLink = false;
+        bool foundImg = false;
+        bool foundWrap = false;
+        for (int i = 0; i < doc.RunCount(); i = i + 1) {
+            ArpgRichTextRun r = doc.RunAt(i);
+            if (r.Kind() == ArpgRichTextRunKind.Item() && r.Resource() == "sword_01" && r.Quantity() == 2) {
+                foundItem = true;
+            }
+            if (r.IsLink()) {
+                ArpgRichTextLink? lk = r.Link();
+                if (lk != null && lk.At(0) == "open_shop" && lk.Style() == 1 && lk.NormalColor().Green() == 255) {
+                    foundLink = true;
+                }
+            }
+            if (r.Kind() == ArpgRichTextRunKind.Image() && r.Resource() == "icon_1" && r.Width() == 24) {
+                foundImg = true;
+            }
+            if (r.Kind() == ArpgRichTextRunKind.WrapWidth() && r.Width() == 200 && r.Style().Alignment() == 1) {
+                foundWrap = true;
+            }
+        }
+        if (!foundItem || !foundLink || !foundImg || !foundWrap) {
+            Console.WriteLine("FAIL tags");
+            return 4;
+        }
+        int packed = ArpgRichText.PackColor(new ArpgColor(10, 20, 30, 255));
+        ArpgColor unpacked = ArpgRichText.UnpackColor(packed);
+        if (unpacked.Red() != 10 || unpacked.Green() != 20 || unpacked.Blue() != 30 || unpacked.Alpha() != 255) {
+            Console.WriteLine("FAIL color roundtrip");
+            return 5;
+        }
+        Console.WriteLine("PASS arpg_v2 (runs=" + doc.RunCount().ToString() + ", decoupled=true)");
+        return 0;
+    }
+}

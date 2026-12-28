@@ -1,6 +1,4 @@
 using System;
-using System.Text;
-using Zan.Gui;
 
 namespace Zan.Game.Arpg;
 
@@ -8,40 +6,51 @@ namespace Zan.Game.Arpg;
 // 标记格式为 "action|参数列表"：竖线前是链接动作文本，竖线后
 // 可带逗号分隔的 1~4 个参数：样式编号、常态色、悬停色、按下色。
 // 颜色参数支持 0xRRGGBBAA；未提供的颜色为全透明。
-// 薄适配：解析与存取都委托 Gui.RichTextLink，颜色在边界换算成
-// ArpgColor。
 public class ArpgRichTextLink {
-    Zan.Gui.RichTextLink inner;
+    public string raw;
+    public int style;
+    public ArpgColor normalColor;
+    public ArpgColor hoverColor;
+    public ArpgColor pressedColor;
 
     public ArpgRichTextLink(string marker) {
-        this.inner = new Zan.Gui.RichTextLink(marker);
+        string m = marker;
+        this.raw = m;
+        this.style = 0;
+        this.normalColor = ArpgColor.Transparent();
+        this.hoverColor = ArpgColor.Transparent();
+        this.pressedColor = ArpgColor.Transparent();
+        int pipe = ArpgRichTextParser.FindIn(m, "|", 0);
+        string action = m;
+        if (pipe >= 0) {
+            action = m.Substring(0, pipe);
+            string styleArgs = m.Substring(pipe + 1);
+            int styleCount = ArpgRichTextParser.ArgCount(styleArgs);
+            if (styleCount > 0) {
+                this.style = ArpgRichTextParser.ParseInt(
+                    ArpgRichTextParser.ArgAt(styleArgs, 0));
+            }
+            if (styleCount > 1) {
+                this.normalColor = ArpgRichTextParser.ParseColor(
+                    ArpgRichTextParser.ArgAt(styleArgs, 1));
+            }
+            if (styleCount > 2) {
+                this.hoverColor = ArpgRichTextParser.ParseColor(
+                    ArpgRichTextParser.ArgAt(styleArgs, 2));
+            }
+            if (styleCount > 3) {
+                this.pressedColor = ArpgRichTextParser.ParseColor(
+                    ArpgRichTextParser.ArgAt(styleArgs, 3));
+            }
+        }
+        this.raw = action;
     }
 
-    public ArpgRichTextLink(Zan.Gui.RichTextLink inner) {
-        this.inner = inner;
-    }
-
-    // 内部 Gui 链接对象（适配层内部用）。
-    Zan.Gui.RichTextLink Inner() { return this.inner; }
-
-    // 链接动作原文（标记中竖线前的部分）。
-    public string Raw() { return this.inner.Raw(); }
-    // 动作参数个数（按逗号分隔；无参数为 0）。
-    public int Count() { return this.inner.Count(); }
-    // 第 index 个动作参数（两侧去空白）；越界返回空串。
-    public string At(int index) { return this.inner.At(index); }
-    // 样式编号（标记第 1 个参数，未提供为 0）。
-    public int Style() { return this.inner.Style(); }
-    // 常态颜色（未提供时为全透明）。
-    public ArpgColor NormalColor() {
-        return ArpgRichText.UnpackColor(this.inner.NormalColor());
-    }
-    // 悬停颜色（未提供时为全透明）。
-    public ArpgColor HoverColor() {
-        return ArpgRichText.UnpackColor(this.inner.HoverColor());
-    }
-    // 按下颜色（未提供时为全透明）。
-    public ArpgColor PressedColor() {
-        return ArpgRichText.UnpackColor(this.inner.PressedColor());
-    }
+    public string Raw() { return this.raw; }
+    public int Count() { return ArpgRichTextParser.ArgCount(this.raw); }
+    public string At(int index) { return ArpgRichTextParser.ArgAt(this.raw, index); }
+    public int Style() { return this.style; }
+    public ArpgColor NormalColor() { return this.normalColor; }
+    public ArpgColor HoverColor() { return this.hoverColor; }
+    public ArpgColor PressedColor() { return this.pressedColor; }
 }
