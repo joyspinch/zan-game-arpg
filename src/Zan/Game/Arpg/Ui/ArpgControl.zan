@@ -475,7 +475,7 @@ public class ArpgControl {
         }
         ArpgRichTextRun run = this.document.RunAt(runIndex);
         if (!run.IsLink()) { return false; }
-        ArpgRichTextLink link = run.Link();
+        ArpgRichTextLink? link = run.Link();
         if (link == null) { return false; }
         if (this.prefabEvents != null) {
             this.prefabEvents.RaiseLink(this.Id(), link.Raw());
