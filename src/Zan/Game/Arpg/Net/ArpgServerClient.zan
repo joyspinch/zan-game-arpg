@@ -11,12 +11,12 @@ namespace Zan.Game.Arpg;
 // ArpgMessage 协议，消息上限取自 ServerConfig。收发均为 async；
 // 断开时自动触发 ArpgServerEvents 的 ClientDisconnected。
 public class ArpgServerClient : IDisposable {
-    public ServerConfig config;
+    public ServerConfig? config;
     public int id;
     public nint sock;
     public bool connected;
-    public byte[] recvBuf;
-    public ArpgServerEvents events;
+    public byte[]? recvBuf = new byte[0];
+    public ArpgServerEvents? events;
 
     // 包装服务器 accept 得到的套接字并分配客户端 id。
     public static ArpgServerClient FromSocket(
@@ -45,7 +45,7 @@ public class ArpgServerClient : IDisposable {
     // 异步发送一条帧封装消息，返回 AsyncSocket.Send 的错误码
     // （0 为成功）。
     public async int SendMessageAsync(ArpgMessage message) {
-        byte[] buf = message.Encode();
+        byte[]? buf = message.Encode();
         return await AsyncSocket.Send(
             this.sock, buf, message.FrameLength());
     }
@@ -53,8 +53,8 @@ public class ArpgServerClient : IDisposable {
     // 异步接收一条消息：断开时置 connected=false、触发
     // ClientDisconnected 并返回 null；成功时触发 MessageReceived
     // 后返回消息（帧不完整返回 null 且不触发事件）。
-    public async ArpgMessage ReceiveMessageAsync() {
-        int cap = this.config.MessageLength();
+    public async ArpgMessage? ReceiveMessageAsync() {
+        int cap = this.config!.MessageLength();
         if (this.recvBuf == null) {
             this.recvBuf = new byte[cap + 1];
         }
@@ -63,13 +63,13 @@ public class ArpgServerClient : IDisposable {
         if (n <= 0) {
             this.connected = false;
             if (this.events != null) {
-                this.events.RaiseClientDisconnected(this);
+                this.events!.RaiseClientDisconnected(this);
             }
             return null;
         }
-        ArpgMessage message = ArpgMessage.Decode(this.recvBuf, n);
+        ArpgMessage? message = ArpgMessage.Decode(this.recvBuf, n);
         if (message != null && this.events != null) {
-            this.events.RaiseMessageReceived(this, message);
+            this.events!.RaiseMessageReceived(this, message);
         }
         return message;
     }
@@ -83,7 +83,7 @@ public class ArpgServerClient : IDisposable {
             this.sock = -1;
         }
         if (wasConnected && this.events != null) {
-            this.events.RaiseClientDisconnected(this);
+            this.events!.RaiseClientDisconnected(this);
         }
         this.recvBuf = null;
     }

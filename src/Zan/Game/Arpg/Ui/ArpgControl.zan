@@ -16,7 +16,7 @@ public class ArpgControl {
     public string evaluatedTitle;
     public string evaluatedContent;
     public ArpgRichTextDocument document;
-    public ArpgControlEventHandlers prefabEvents;
+    public ArpgControlEventHandlers? prefabEvents;
     public int x;
     public int y;
     public bool visible;
@@ -29,7 +29,7 @@ public class ArpgControl {
     public double currentValue;
     public string appendedContent;
     private int lastEvalRevision;
-    private ArpgDataSource lastEvalSource;
+    private ArpgDataSource? lastEvalSource;
     private string lastEvalAppended;
 
     // 构造控件实例：展开定义与 Prefab 的子节点；PrefabId 找不到对应 Prefab 时静默忽略；构造即触发 Created 事件。
@@ -73,7 +73,7 @@ public class ArpgControl {
                 definition.NodeAt(i), this.dataSource));
         }
         if (definition.PrefabId() != "") {
-            ArpgPrefabDefinition prefab = project.FindPrefab(
+            ArpgPrefabDefinition? prefab = project.FindPrefab(
                 definition.PrefabId());
             if (prefab != null) {
                 this.prefabEvents = prefab.Events();
@@ -87,7 +87,7 @@ public class ArpgControl {
         }
         this.Evaluate();
         if (this.prefabEvents != null) {
-            this.prefabEvents.RaiseCreated(this.Id());
+            this.prefabEvents!.RaiseCreated(this.Id());
         }
         definition.Events().RaiseCreated(this.Id());
     }
@@ -195,7 +195,7 @@ public class ArpgControl {
     public ArpgNode NodeAt(int index) { return this.nodes[index]; }
 
     // 按 Id 查找子节点（含 Prefab 展开节点）；未找到返回 null。
-    public ArpgNode FindNode(string id) {
+    public ArpgNode? FindNode(string id) {
         for (int i = 0; i < this.nodes.Count; i = i + 1) {
             if (this.nodes[i].Id() == id) { return this.nodes[i]; }
         }
@@ -228,7 +228,7 @@ public class ArpgControl {
         if (clamped == this.currentValue) { return; }
         this.currentValue = clamped;
         if (this.prefabEvents != null) {
-            this.prefabEvents.RaiseValueChanged(this.Id(), clamped);
+            this.prefabEvents!.RaiseValueChanged(this.Id(), clamped);
         }
         this.definition.Events().RaiseValueChanged(this.Id(), clamped);
     }
@@ -305,7 +305,7 @@ public class ArpgControl {
             this.nodes[i].Update(deltaMilliseconds);
         }
         if (this.prefabEvents != null) {
-            this.prefabEvents.RaiseUpdated(this.Id(), deltaMilliseconds);
+            this.prefabEvents!.RaiseUpdated(this.Id(), deltaMilliseconds);
         }
         this.definition.Events().RaiseUpdated(this.Id(), deltaMilliseconds);
     }
@@ -328,7 +328,7 @@ public class ArpgControl {
     public ArpgNode HitNode(double localX, double localY) {
         double x = localX - (double)this.x;
         double y = localY - (double)this.y;
-        ArpgNode best = null;
+        ArpgNode? best = null;
         for (int i = 0; i < this.nodes.Count; i = i + 1) {
             ArpgNode node = this.nodes[i];
             if (node.MouseEvents() && node.HitTest(x, y)
@@ -336,15 +336,15 @@ public class ArpgControl {
                 best = node;
             }
         }
-        return best;
+        return best!;
     }
 
     // 设置控件焦点：变化时触发 FocusChanged，并把 node（可为 null）设为唯一获得焦点的子节点。
-    public void SetFocused(bool newValue, ArpgNode node) {
+    public void SetFocused(bool newValue, ArpgNode? node) {
         if (this.focused != newValue) {
             this.focused = newValue;
             if (this.prefabEvents != null) {
-                this.prefabEvents.RaiseFocusChanged(this.Id(), newValue);
+                this.prefabEvents!.RaiseFocusChanged(this.Id(), newValue);
             }
             this.definition.Events().RaiseFocusChanged(this.Id(), newValue);
         }
@@ -371,7 +371,7 @@ public class ArpgControl {
         string nodeId = "";
         if (node != null) { nodeId = node.Id(); }
         if (!consumed && this.prefabEvents != null) {
-            consumed = this.prefabEvents.RaisePointerDown(
+            consumed = this.prefabEvents!.RaisePointerDown(
                 this.Id(), nodeId, button, modifiers,
                 localX - (double)this.x, localY - (double)this.y);
         }
@@ -404,7 +404,7 @@ public class ArpgControl {
         string nodeId = "";
         if (node != null) { nodeId = node.Id(); }
         if (!consumed && this.prefabEvents != null) {
-            consumed = this.prefabEvents.RaisePointerUp(
+            consumed = this.prefabEvents!.RaisePointerUp(
                 this.Id(), nodeId, button, modifiers,
                 localX - (double)this.x, localY - (double)this.y);
         }
@@ -420,7 +420,7 @@ public class ArpgControl {
         this.dragging = false;
         if (activate && this.Kind() == ArpgControlKind.Button()) {
             if (this.prefabEvents != null) {
-                this.prefabEvents.RaiseActivated(this.Id());
+                this.prefabEvents!.RaiseActivated(this.Id());
             }
             this.definition.Events().RaiseActivated(this.Id());
         }
@@ -441,7 +441,7 @@ public class ArpgControl {
             this.x = this.x + (int)deltaX;
             this.y = this.y + (int)deltaY;
             if (this.prefabEvents != null) {
-                this.prefabEvents.RaiseDragged(this.Id(), deltaX, deltaY);
+                this.prefabEvents!.RaiseDragged(this.Id(), deltaX, deltaY);
             }
             this.definition.Events().RaiseDragged(this.Id(), deltaX, deltaY);
         }
@@ -456,7 +456,7 @@ public class ArpgControl {
         string nodeId = "";
         if (node != null) { nodeId = node.Id(); }
         if (!consumed && this.prefabEvents != null) {
-            consumed = this.prefabEvents.RaisePointerMove(
+            consumed = this.prefabEvents!.RaisePointerMove(
                 this.Id(), nodeId, button, modifiers,
                 localX - (double)this.x, localY - (double)this.y);
         }
@@ -478,7 +478,7 @@ public class ArpgControl {
         ArpgRichTextLink? link = run.Link();
         if (link == null) { return false; }
         if (this.prefabEvents != null) {
-            this.prefabEvents.RaiseLink(this.Id(), link.Raw());
+            this.prefabEvents!.RaiseLink(this.Id(), link.Raw());
         }
         this.definition.Events().RaiseLink(this.Id(), link.Raw());
         this.systemEvents.RaiseRichTextLink(
@@ -489,7 +489,7 @@ public class ArpgControl {
     // 触发控件自定义事件（Prefab 与控件自身 handler 都会收到；payload 原样透传）。
     public void FireCustom(string name, string payload) {
         if (this.prefabEvents != null) {
-            this.prefabEvents.RaiseCustom(this.Id(), name, payload);
+            this.prefabEvents!.RaiseCustom(this.Id(), name, payload);
         }
         this.definition.Events().RaiseCustom(this.Id(), name, payload);
     }

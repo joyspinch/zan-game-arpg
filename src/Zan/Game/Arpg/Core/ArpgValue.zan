@@ -6,10 +6,10 @@ namespace Zan.Game.Arpg;
 // 游戏控件与模板表达式使用的动态值树。
 public class ArpgValue {
     public int kind;
-    public string textValue;
+    public string textValue = "";
     public double numberValue;
     public bool boolValue;
-    public List<ArpgProperty> properties;
+    public List<ArpgProperty> properties = new List<ArpgProperty>();
 
     // 构造一个 Null 值（textValue 为空串、properties 为空容器）。
     public static ArpgValue Null() {
@@ -50,7 +50,7 @@ public class ArpgValue {
     }
 
     // 构造空对象值（无任何属性）。
-    public static ArpgValue Object() {
+    public static ArpgValue? Object() {
         ArpgValue newValue = Null();
         newValue.kind = ArpgValueKind.Object();
         return newValue;
@@ -65,7 +65,7 @@ public class ArpgValue {
 
     // 按文本解释：Text 返回原文；Number 按数值转字符串；
     // Boolean 返回 "true"/"false"；Null 与 Object 返回空串。
-    public string AsText() {
+    public string? AsText() {
         if (this.kind == ArpgValueKind.Text()) { return this.textValue; }
         if (this.kind == ArpgValueKind.Number()) {
             return Convert.ToString(this.numberValue);
@@ -115,7 +115,7 @@ public class ArpgValue {
         return -1;
     }
 
-    internal ArpgValue GetSlice(string path, int start, int end) {
+    internal ArpgValue? GetSlice(string path, int start, int end) {
         if (this.kind != ArpgValueKind.Object()) { return null; }
         int len = end - start;
         int n = this.properties.Count;
@@ -129,7 +129,7 @@ public class ArpgValue {
     }
 
     // 零分配迭代解析点分路径片段 path[start..end)（Span + Buffer.SequenceEqual）。
-    internal ArpgValue ResolveSlice(string path, int start, int end) {
+    internal ArpgValue? ResolveSlice(string path, int start, int end) {
         if (path == null || start >= end) { return this; }
         Span<byte> sp = new Span<byte>((nint)path, end);
         int dot = -1;
@@ -139,7 +139,7 @@ public class ArpgValue {
         if (dot < 0) {
             return this.GetSlice(path, start, end);
         }
-        ArpgValue cur = this.GetSlice(path, start, dot);
+        ArpgValue? cur = this.GetSlice(path, start, dot);
         if (cur == null) { return null; }
         int pos = dot + 1;
         if (pos == end) { return cur; }
@@ -151,7 +151,7 @@ public class ArpgValue {
             if (dot < 0) {
                 return cur.GetSlice(path, pos, end);
             }
-            ArpgValue nextCur = cur.GetSlice(path, pos, dot);
+            ArpgValue? nextCur = cur.GetSlice(path, pos, dot);
             if (nextCur == null) { return null; }
             cur = nextCur;
             pos = dot + 1;
@@ -161,7 +161,7 @@ public class ArpgValue {
 
     // 设置属性；若当前不是对象值会自动转为对象（原有标量值被
     // 丢弃）。同名键覆盖，新键追加。
-    public void Set(string key, ArpgValue newValue) {
+    public void Set(string key, ArpgValue? newValue) {
         if (this.kind != ArpgValueKind.Object()) {
             this.kind = ArpgValueKind.Object();
             this.properties = new List<ArpgProperty>();
@@ -170,7 +170,7 @@ public class ArpgValue {
         if (index < 0) {
             this.properties.Add(new ArpgProperty(key, newValue));
         } else {
-            this.properties[index] = new ArpgProperty(key, newValue);
+            this.properties[index] = new ArpgProperty(key, newValue!);
         }
     }
 
@@ -184,7 +184,7 @@ public class ArpgValue {
     public void SetBoolean(string key, bool newValue) { this.Set(key, Boolean(newValue)); }
 
     // 按键取属性值；非对象值或键不存在返回 null。
-    public ArpgValue Get(string key) {
+    public ArpgValue? Get(string key) {
         if (this.kind != ArpgValueKind.Object()) { return null; }
         int index = this.IndexOf(key);
         if (index < 0) { return null; }
@@ -196,7 +196,7 @@ public class ArpgValue {
     // 第 index 个属性的键名（不查越界）。
     public string KeyAt(int index) { return this.properties[index].key; }
     // 第 index 个属性的值（不查越界）。
-    public ArpgValue ValueAt(int index) { return this.properties[index].propertyValue; }
+    public ArpgValue ValueAt(int index) { return this.properties[index].propertyValue!; }
 
     // 返回 path 中第一个 '.' 的下标；没有返回 -1。
     public static int DotAt(string path) {
@@ -208,7 +208,7 @@ public class ArpgValue {
     // 任一层缺失返回 null。
     public ArpgValue Resolve(string path) {
         if (path == null || path.Length == 0) { return this; }
-        return this.ResolveSlice(path, 0, path.Length);
+        return this.ResolveSlice(path, 0, path.Length)!;
     }
 
     // 按点分路径设置属性；中间层不存在或不是对象时自动创建
@@ -220,11 +220,11 @@ public class ArpgValue {
             return;
         }
         string head = path.Substring(0, dot);
-        ArpgValue child = this.Get(head);
+        ArpgValue? child = this.Get(head);
         if (child == null || !child.IsObject()) {
             child = Object();
             this.Set(head, child);
         }
-        child.SetPath(path.Substring(dot + 1), newValue);
+        child!.SetPath(path.Substring(dot + 1), newValue);
     }
 }

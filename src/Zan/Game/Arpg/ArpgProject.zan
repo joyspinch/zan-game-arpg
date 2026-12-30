@@ -90,7 +90,7 @@ public class ArpgProject {
     public SqliteComponentConfig DatabaseAt(int index) { return this.databases[index]; }
 
     // 按 id 查找地图定义；找不到返回 null。
-    public ArpgMapDefinition FindMap(string id) {
+    public ArpgMapDefinition? FindMap(string id) {
         for (int i = 0; i < this.maps.Count; i = i + 1) {
             if (this.maps[i].Id() == id) { return this.maps[i]; }
         }
@@ -98,7 +98,7 @@ public class ArpgProject {
     }
 
     // 按 id 查找角色定义；找不到返回 null。
-    public ArpgActorDefinition FindActor(string id) {
+    public ArpgActorDefinition? FindActor(string id) {
         for (int i = 0; i < this.actors.Count; i = i + 1) {
             if (this.actors[i].Id() == id) { return this.actors[i]; }
         }
@@ -106,7 +106,7 @@ public class ArpgProject {
     }
 
     // 按 id 查找物品定义；找不到返回 null。
-    public ArpgItemDefinition FindItem(string id) {
+    public ArpgItemDefinition? FindItem(string id) {
         for (int i = 0; i < this.items.Count; i = i + 1) {
             if (this.items[i].Id() == id) { return this.items[i]; }
         }
@@ -114,7 +114,7 @@ public class ArpgProject {
     }
 
     // 按 id 查找技能定义；找不到返回 null。
-    public ArpgSkillDefinition FindSkill(string id) {
+    public ArpgSkillDefinition? FindSkill(string id) {
         for (int i = 0; i < this.skills.Count; i = i + 1) {
             if (this.skills[i].Id() == id) { return this.skills[i]; }
         }
@@ -122,7 +122,7 @@ public class ArpgProject {
     }
 
     // 按 id 查找增益定义；找不到返回 null。
-    public ArpgBuffDefinition FindBuff(string id) {
+    public ArpgBuffDefinition? FindBuff(string id) {
         for (int i = 0; i < this.buffs.Count; i = i + 1) {
             if (this.buffs[i].Id() == id) { return this.buffs[i]; }
         }
@@ -130,7 +130,7 @@ public class ArpgProject {
     }
 
     // 按 id 查找窗口定义；找不到返回 null。
-    public ArpgWindowDefinition FindWindow(string id) {
+    public ArpgWindowDefinition? FindWindow(string id) {
         for (int i = 0; i < this.windows.Count; i = i + 1) {
             if (this.windows[i].Id() == id) { return this.windows[i]; }
         }
@@ -138,7 +138,7 @@ public class ArpgProject {
     }
 
     // 按 id 查找成长曲线定义；找不到返回 null。
-    public ArpgGrowthDefinition FindGrowth(string id) {
+    public ArpgGrowthDefinition? FindGrowth(string id) {
         for (int i = 0; i < this.growth.Count; i = i + 1) {
             if (this.growth[i].Id() == id) { return this.growth[i]; }
         }
@@ -146,7 +146,7 @@ public class ArpgProject {
     }
 
     // 按 id 查找预制体定义；找不到返回 null。
-    public ArpgPrefabDefinition FindPrefab(string id) {
+    public ArpgPrefabDefinition? FindPrefab(string id) {
         for (int i = 0; i < this.prefabs.Count; i = i + 1) {
             if (this.prefabs[i].Id() == id) { return this.prefabs[i]; }
         }
@@ -154,7 +154,7 @@ public class ArpgProject {
     }
 
     // 按名称查找数据库配置；找不到返回 null。
-    public SqliteComponentConfig FindDatabase(string name) {
+    public SqliteComponentConfig? FindDatabase(string name) {
         for (int i = 0; i < this.databases.Count; i = i + 1) {
             if (this.databases[i].Name() == name) { return this.databases[i]; }
         }
@@ -163,7 +163,7 @@ public class ArpgProject {
 
     // 返回标记为默认地图的定义；没有或多个默认时返回第一个
     // 命中项，全无默认返回 null。
-    public ArpgMapDefinition DefaultMap() {
+    public ArpgMapDefinition? DefaultMap() {
         for (int i = 0; i < this.maps.Count; i = i + 1) {
             if (this.maps[i].DefaultMap()) { return this.maps[i]; }
         }
@@ -171,7 +171,7 @@ public class ArpgProject {
     }
 
     // 返回标记为默认玩家的角色定义；无默认玩家返回 null。
-    public ArpgActorDefinition DefaultPlayer() {
+    public ArpgActorDefinition? DefaultPlayer() {
         for (int i = 0; i < this.actors.Count; i = i + 1) {
             if (this.actors[i].DefaultPlayer()) { return this.actors[i]; }
         }
@@ -403,7 +403,7 @@ public class ArpgProject {
             if (map.DefaultMap()) { defaultMapCount = defaultMapCount + 1; }
             for (int p = 0; p < map.PortalCount(); p = p + 1) {
                 ArpgMapPortal portal = map.PortalAt(p);
-                ArpgMapDefinition targetMap =
+                ArpgMapDefinition? targetMap =
                     this.FindMap(portal.TargetMapId());
                 if (targetMap == null) {
                     diagnostics.AddError(

@@ -10,13 +10,13 @@ namespace Zan.Game.Arpg;
 // 或 443（wss）；path 省略时默认 "/"。
 public class WsUrl {
     // 协议名："ws" 或 "wss"。
-    public string scheme;
+    public string scheme = "";
     // 主机名或 IP（authority 中端口前的部分）。
-    public string host;
+    public string host = "";
     // 端口号；未显式给出时为 80（ws）或 443（wss）。
     public int port;
     // 路径，以 "/" 开头；省略时为 "/"。
-    public string path;
+    public string path = "";
     // 是否为加密连接（wss）。
     public bool secure;
 

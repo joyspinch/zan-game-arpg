@@ -12,13 +12,13 @@ namespace Zan.Game.Arpg.Data;
 // 涵盖主槽位及规范化的子表（背包、装备、已学技能与生效增益）。
 // 完全杜绝手拼 SQL 字符串与裸 SQL 注入风险。
 public class ArpgSaveRepository : IDisposable {
-    public ArpgDatabase database;
+    public ArpgDatabase? database;
     public bool ready;
 
     // 在已打开的数据库上打开存档仓库：database 为 null 或未打开时
     // 返回 null，否则同步实体结构建表并返回仓库；IsReady() 反映就绪状态，
     // 未就绪时所有读写操作均失败。
-    public static ArpgSaveRepository Open(ArpgDatabase database) {
+    public static ArpgSaveRepository? Open(ArpgDatabase? database) {
         if (database == null || !database.IsOpen()) { return null; }
         ArpgSaveRepository repository = new ArpgSaveRepository();
         repository.database = database;
@@ -33,15 +33,15 @@ public class ArpgSaveRepository : IDisposable {
         string componentName,
         string path
     ) {
-        ArpgDatabase database = ArpgDatabase.OpenProject(
+        ArpgDatabase? database = ArpgDatabase.OpenProject(
             project, componentName, path);
-        return ArpgSaveRepository.Open(database);
+        return ArpgSaveRepository.Open(database)!;
     }
 
     // 建表与实体同步是否成功；为 false 时 Save/Load 等操作一律拒绝。
     public bool IsReady() { return this.ready; }
     // 底层数据库连接。
-    public ArpgDatabase Database() { return this.database; }
+    public ArpgDatabase Database() { return this.database!; }
 
     // 校验 SQLite 标识符是否仅含 ASCII 字母、数字与下划线且首字符非数字。
     private static bool IsSafeIdentifier(string name) {
@@ -60,7 +60,7 @@ public class ArpgSaveRepository : IDisposable {
         if (this.database == null || column == null || !ArpgSaveRepository.IsSafeIdentifier(table)) {
             return false;
         }
-        DbResult columns = this.database.Query(
+        DbResult columns = this.database!.Query(
             "PRAGMA table_info(" + table + ")");
         for (int i = 0; i < columns.RowCount(); i = i + 1) {
             if (columns.GetString(i, 1) == column) { return true; }
@@ -71,8 +71,8 @@ public class ArpgSaveRepository : IDisposable {
     // 基于 ORM CodeFirst 自动同步并迁移全部存档表结构（含主槽表与四张子表），
     // 自动补齐缺失列，任一步失败返回 false。
     public bool Initialize() {
-        if (this.database == null || this.database.Conn() == null) { return false; }
-        SqliteConnection db = this.database.Conn();
+        if (this.database == null || this.database!.Conn() == null) { return false; }
+        SqliteConnection db = this.database!.Conn();
         db.SyncStructure<ArpgSaveSlotEntity>();
         db.SyncStructure<ArpgSaveItemEntity>();
         db.SyncStructure<ArpgSaveEquipmentEntity>();
@@ -86,8 +86,8 @@ public class ArpgSaveRepository : IDisposable {
     // 直接返回 false。
     public bool Save(string slot, ArpgSaveState state) {
         if (!this.ready || slot == "" || state == null) { return false; }
-        SqliteConnection db = this.database.Conn();
-        this.database.Begin();
+        SqliteConnection db = this.database!.Conn();
+        this.database!.Begin();
         bool committed = false;
         try {
             db.Delete<ArpgSaveSlotEntity>().WhereEq("slot", slot).ExecuteAffrows();
@@ -144,12 +144,12 @@ public class ArpgSaveRepository : IDisposable {
                 db.Insert<ArpgSaveBuffEntity>(entity).ExecuteAffrows();
             }
 
-            this.database.Commit();
+            this.database!.Commit();
             committed = true;
             return true;
         } finally {
             if (!committed) {
-                this.database.Rollback();
+                this.database!.Rollback();
             }
         }
     }
@@ -157,9 +157,9 @@ public class ArpgSaveRepository : IDisposable {
     // 读取槽位 slot 为 ArpgSaveState：使用 ORM 强类型表达式查询。
     // 主行不存在、未就绪或 slot 为空串时返回 null。
     // 物品/装备/技能/增益子行分别按实体表达式排序读回。
-    public ArpgSaveState Load(string slot) {
+    public ArpgSaveState? Load(string slot) {
         if (!this.ready || slot == "") { return null; }
-        SqliteConnection db = this.database.Conn();
+        SqliteConnection db = this.database!.Conn();
         ArpgSaveSlotEntity row = db.Select<ArpgSaveSlotEntity>()
             .Where(a => a.slot == slot)
             .First();
@@ -215,7 +215,7 @@ public class ArpgSaveRepository : IDisposable {
     // 槽位 slot 是否已有存档；未就绪或 slot 为空串时返回 false。
     public bool Exists(string slot) {
         if (!this.ready || slot == "") { return false; }
-        SqliteConnection db = this.database.Conn();
+        SqliteConnection db = this.database!.Conn();
         return db.Select<ArpgSaveSlotEntity>().Where(a => a.slot == slot).Count() > 0;
     }
 
@@ -223,8 +223,8 @@ public class ArpgSaveRepository : IDisposable {
     // 返回 true 表示槽位确实存在且已删除，槽位本不存在返回 false。
     public bool Delete(string slot) {
         if (!this.ready || slot == "") { return false; }
-        SqliteConnection db = this.database.Conn();
-        this.database.Begin();
+        SqliteConnection db = this.database!.Conn();
+        this.database!.Begin();
         bool committed = false;
         try {
             db.Delete<ArpgSaveItemEntity>().Where(a => a.slot == slot).ExecuteAffrows();
@@ -232,12 +232,12 @@ public class ArpgSaveRepository : IDisposable {
             db.Delete<ArpgSaveSkillEntity>().Where(a => a.slot == slot).ExecuteAffrows();
             db.Delete<ArpgSaveBuffEntity>().Where(a => a.slot == slot).ExecuteAffrows();
             int saveResult = db.Delete<ArpgSaveSlotEntity>().Where(a => a.slot == slot).ExecuteAffrows();
-            this.database.Commit();
+            this.database!.Commit();
             committed = true;
             return saveResult > 0;
         } finally {
             if (!committed) {
-                this.database.Rollback();
+                this.database!.Rollback();
             }
         }
     }
@@ -245,14 +245,14 @@ public class ArpgSaveRepository : IDisposable {
     // 存档槽位总数；未就绪时返回 0。
     public int SlotCount() {
         if (!this.ready) { return 0; }
-        SqliteConnection db = this.database.Conn();
+        SqliteConnection db = this.database!.Conn();
         return (int)db.Select<ArpgSaveSlotEntity>().Count();
     }
 
     // 按槽位名排序后的第 index 个槽位名；未就绪、index 为负或越界时返回空串。
     public string SlotAt(int index) {
         if (!this.ready || index < 0) { return ""; }
-        SqliteConnection db = this.database.Conn();
+        SqliteConnection db = this.database!.Conn();
         List<ArpgSaveSlotEntity> slots = db.Select<ArpgSaveSlotEntity>()
             .OrderBy(a => a.slot)
             .ToList();
@@ -263,7 +263,7 @@ public class ArpgSaveRepository : IDisposable {
     // 关闭底层数据库并将仓库置为未就绪；之后所有操作均失败。
     public void Close() {
         if (this.database != null) {
-            this.database.Close();
+            this.database!.Close();
         }
         this.ready = false;
     }

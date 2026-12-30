@@ -14,7 +14,7 @@ public class ArpgMessage {
     // 通信 id，业务侧用于路由消息。
     public int cid;
     // 消息正文。
-    public string body;
+    public string body = "";
     // 正文长度（与 body.Length 一致）。
     public int bodyLen;
 
@@ -44,7 +44,7 @@ public class ArpgMessage {
     public int FrameLength() { return 8 + this.bodyLen; }
 
     // 编码为帧字节序列（长度前缀 + cid 大端序 + 正文）。
-    public byte[] Encode() {
+    public byte[]? Encode() {
         int bLen = this.bodyLen;
         if (bLen < 0) { bLen = 0; }
         if (this.body == null) { bLen = 0; }
@@ -70,7 +70,7 @@ public class ArpgMessage {
     // 现有字节少于声明长度则返回 null。
     // 解码 buf[0..len) 中的第一条帧记录；字节不足 8（头）或不足
     // 声明长度或载荷字段非法（payload < 4）时返回 null，调用方应继续等待更多数据。
-    public static ArpgMessage Decode(string buf, int len) {
+    public static ArpgMessage? Decode(string? buf, int len) {
         if (buf == null || len < 8 || len > buf.Length) { return null; }
         int payload = ((buf[0] & 0xFF) << 24) | ((buf[1] & 0xFF) << 16) |
                       ((buf[2] & 0xFF) << 8) | (buf[3] & 0xFF);

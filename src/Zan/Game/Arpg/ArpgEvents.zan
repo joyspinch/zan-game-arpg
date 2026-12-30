@@ -7,17 +7,17 @@ namespace Zan.Game.Arpg;
 // handler 时的默认值见各 Raise 方法。经 Engine.Events() 获取，
 // 框架在主循环里自动触发，业务代码只注册 On*。
 public class ArpgEvents {
-    public ArpgStarting starting;
-    public ArpgStarted started;
-    public ArpgClosing closing;
-    public ArpgFocusChanged focusChanged;
-    public ArpgWindowStateChanged windowStateChanged;
-    public ArpgSizeChanged sizeChanged;
-    public ArpgKeyChanged keyDown;
-    public ArpgKeyChanged keyUp;
-    public ArpgMenuChanged menuChanged;
-    public ArpgSystemPrompt systemPrompt;
-    public ArpgRichTextLinkChanged richTextLink;
+    public ArpgStarting? starting;
+    public ArpgStarted? started;
+    public ArpgClosing? closing;
+    public ArpgFocusChanged? focusChanged;
+    public ArpgWindowStateChanged? windowStateChanged;
+    public ArpgSizeChanged? sizeChanged;
+    public ArpgKeyChanged? keyDown;
+    public ArpgKeyChanged? keyUp;
+    public ArpgMenuChanged? menuChanged;
+    public ArpgSystemPrompt? systemPrompt;
+    public ArpgRichTextLinkChanged? richTextLink;
 
     // 启动前回调：返回 false 中止启动（Start 返回 false）。
     public void OnStarting(ArpgStarting handler) { this.starting = handler; }
@@ -53,57 +53,57 @@ public class ArpgEvents {
 
     // 触发启动回调；未注册时返回 true（允许启动）。
     public bool RaiseStarting(string arguments) {
-        ArpgStarting handler = this.starting;
+        ArpgStarting? handler = this.starting;
         if (handler == null) { return true; }
         return handler(arguments);
     }
 
     // 触发启动完成回调（未注册为空操作）。
     public void RaiseStarted() {
-        ArpgStarted handler = this.started;
+        ArpgStarted? handler = this.started;
         if (handler != null) { handler(); }
     }
 
     // 触发关闭请求；未注册时返回 true（允许关闭）。
     public bool RaiseClosing() {
-        ArpgClosing handler = this.closing;
+        ArpgClosing? handler = this.closing;
         if (handler == null) { return true; }
         return handler();
     }
 
     // 触发焦点变化回调（未注册为空操作）。
     public void RaiseFocusChanged(bool focused) {
-        ArpgFocusChanged handler = this.focusChanged;
+        ArpgFocusChanged? handler = this.focusChanged;
         if (handler != null) { handler(focused); }
     }
 
     // 触发窗口状态变化回调（state 取值见 OnWindowStateChanged）。
     public void RaiseWindowStateChanged(int state) {
-        ArpgWindowStateChanged handler = this.windowStateChanged;
+        ArpgWindowStateChanged? handler = this.windowStateChanged;
         if (handler != null) { handler(state); }
     }
 
     // 触发窗口尺寸变化回调（单位为窗口像素）。
     public void RaiseSizeChanged(int width, int height) {
-        ArpgSizeChanged handler = this.sizeChanged;
+        ArpgSizeChanged? handler = this.sizeChanged;
         if (handler != null) { handler(width, height); }
     }
 
     // 触发按下回调（参数见 OnKeyDown）。
     public void RaiseKeyDown(int keycode, bool alt, bool shift, bool control) {
-        ArpgKeyChanged handler = this.keyDown;
+        ArpgKeyChanged? handler = this.keyDown;
         if (handler != null) { handler(keycode, alt, shift, control); }
     }
 
     // 触发抬起回调（参数见 OnKeyDown）。
     public void RaiseKeyUp(int keycode, bool alt, bool shift, bool control) {
-        ArpgKeyChanged handler = this.keyUp;
+        ArpgKeyChanged? handler = this.keyUp;
         if (handler != null) { handler(keycode, alt, shift, control); }
     }
 
     // 触发菜单项激活回调（未注册为空操作）。
     public void RaiseMenuChanged(string menuName, string itemName, string payload) {
-        ArpgMenuChanged handler = this.menuChanged;
+        ArpgMenuChanged? handler = this.menuChanged;
         if (handler != null) {
             handler(menuName, itemName, payload);
         }
@@ -111,7 +111,7 @@ public class ArpgEvents {
 
     // 触发系统提示；未注册时返回 false（走默认提示路径）。
     public bool RaiseSystemPrompt(int code, string message) {
-        ArpgSystemPrompt handler = this.systemPrompt;
+        ArpgSystemPrompt? handler = this.systemPrompt;
         if (handler == null) { return false; }
         return handler(code, message);
     }
@@ -122,7 +122,7 @@ public class ArpgEvents {
         string controlId,
         string link
     ) {
-        ArpgRichTextLinkChanged handler = this.richTextLink;
+        ArpgRichTextLinkChanged? handler = this.richTextLink;
         if (handler != null) { handler(windowId, controlId, link); }
     }
 }

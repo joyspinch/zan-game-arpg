@@ -38,11 +38,11 @@ public class ArpgCombat {
     // 命中率百分比 0–100：accuracy/(accuracy+evasion)×100，
     // 分母 ≤0 时直接判满 100。
     public static int HitChance(ArpgActor caster, ArpgActor target) {
-        ArpgAttributes source = caster.EffectiveAttributes();
-        ArpgAttributes destination = target.EffectiveAttributes();
-        double denominator = source.Accuracy() + destination.Evasion();
+        ArpgAttributes? source = caster.EffectiveAttributes();
+        ArpgAttributes? destination = target.EffectiveAttributes();
+        double denominator = source!.Accuracy() + destination!.Evasion();
         if (denominator <= 0.0) { return 100; }
-        int chance = (int)(source.Accuracy() / denominator * 100.0);
+        int chance = (int)(source!.Accuracy() / denominator * 100.0);
         return MathUtil.Clamp(chance, 0, 100);
     }
 
@@ -54,14 +54,14 @@ public class ArpgCombat {
         ArpgSkillDefinition skill,
         bool critical
     ) {
-        ArpgAttributes source = caster.EffectiveAttributes();
-        ArpgAttributes destination = target.EffectiveAttributes();
-        double attack = source.GetCustom("attack");
-        double defense = destination.GetCustom("defense");
+        ArpgAttributes? source = caster.EffectiveAttributes();
+        ArpgAttributes? destination = target.EffectiveAttributes();
+        double attack = source!.GetCustom("attack");
+        double defense = destination!.GetCustom("defense");
         double damage = attack * skill.DamageFactor() - defense;
         if (damage < 1.0) { damage = 1.0; }
         if (critical) {
-            damage = damage * source.CriticalDamage() / 100.0;
+            damage = damage * source!.CriticalDamage() / 100.0;
         }
         return damage;
     }

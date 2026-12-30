@@ -9,9 +9,9 @@ namespace Zan.Game.Arpg.Data;
 
 public class ArpgSaveBuffEntity {
     [Column(Name = "slot")]
-    public string slot;
+    public string slot = "";
     [Column(Name = "buff_name")]
-    public string buff_name;
+    public string buff_name = "";
     [Column(Name = "remaining")]
     public int remaining;
 }

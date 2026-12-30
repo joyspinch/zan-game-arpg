@@ -23,7 +23,7 @@ public class ArpgActor {
     public ArpgCooldowns cooldowns;
     public List<ArpgBuffInstance> activeBuffs;
     private int buffVersion;
-    private ArpgAttributes cachedEffective;
+    private ArpgAttributes? cachedEffective;
     private int effAttrVer;
     private int effEquipVer;
     private int effBuffVer;
@@ -96,23 +96,23 @@ public class ArpgActor {
     public ArpgCooldowns Cooldowns() { return this.cooldowns; }
 
     // 实时有效属性：按基础属性/装备/增益三路版本号缓存，未变化时零分配复用，仅刷新实时 HP/MP。
-    public ArpgAttributes EffectiveAttributes() {
+    public ArpgAttributes? EffectiveAttributes() {
         int av = this.attributes.Version();
         int ev = this.equipment.Version();
         int bv = this.buffVersion;
         if (this.cachedEffective != null
             && this.effAttrVer == av && this.effEquipVer == ev && this.effBuffVer == bv) {
-            this.cachedEffective.hp = this.attributes.hp;
-            this.cachedEffective.mp = this.attributes.mp;
+            this.cachedEffective!.hp = this.attributes.hp;
+            this.cachedEffective!.mp = this.attributes.mp;
             return this.cachedEffective;
         }
         if (this.cachedEffective == null) {
             this.cachedEffective = new ArpgAttributes();
         }
-        this.cachedEffective.CopyFromInPlace(this.attributes);
+        this.cachedEffective!.CopyFromInPlace(this.attributes);
         this.equipment.AddModifiersInto(this.cachedEffective);
         for (int i = 0; i < this.activeBuffs.Count; i = i + 1) {
-            this.cachedEffective.AddModifiersFrom(
+            this.cachedEffective!.AddModifiersFrom(
                 this.activeBuffs[i].Definition().Attributes());
         }
         this.effAttrVer = av;
@@ -164,7 +164,7 @@ public class ArpgActor {
     // 施加增益并返回实例；definition 为 null 返回 null。unique 为
     // true 且同 Id 增益已在身时返回 null 不重复施加，false 时允许
     // 同名增益叠加多份。
-    public ArpgBuffInstance ApplyBuff(
+    public ArpgBuffInstance? ApplyBuff(
         ArpgBuffDefinition definition,
         ArpgActor source,
         bool unique
@@ -209,15 +209,15 @@ public class ArpgActor {
     // 且无副作用。
     public double Heal(double hp, double mp) {
         if (!this.alive) { return 0.0; }
-        ArpgAttributes effective = this.EffectiveAttributes();
+        ArpgAttributes? effective = this.EffectiveAttributes();
         double oldHp = this.attributes.Hp();
         double newHp = oldHp + hp;
-        if (newHp > effective.MaxHp()) { newHp = effective.MaxHp(); }
+        if (newHp > effective!.MaxHp()) { newHp = effective!.MaxHp(); }
         if (newHp < 0.0) { newHp = 0.0; }
         this.attributes.SetHp(newHp);
 
         double newMp = this.attributes.Mp() + mp;
-        if (newMp > effective.MaxMp()) { newMp = effective.MaxMp(); }
+        if (newMp > effective!.MaxMp()) { newMp = effective!.MaxMp(); }
         if (newMp < 0.0) { newMp = 0.0; }
         this.attributes.SetMp(newMp);
         return newHp - oldHp;
@@ -254,11 +254,11 @@ public class ArpgActor {
     // 将当前 HP/MP 钳制到 [0, 有效 Max] 区间；HP 钳后 ≤ 0 时置
     // 为死亡。适合在装备/增益变化后调用。
     public void ClampVitals() {
-        ArpgAttributes effective = this.EffectiveAttributes();
+        ArpgAttributes? effective = this.EffectiveAttributes();
         double hp = this.attributes.Hp();
         double mp = this.attributes.Mp();
-        if (hp > effective.MaxHp()) { hp = effective.MaxHp(); }
-        if (mp > effective.MaxMp()) { mp = effective.MaxMp(); }
+        if (hp > effective!.MaxHp()) { hp = effective!.MaxHp(); }
+        if (mp > effective!.MaxMp()) { mp = effective!.MaxMp(); }
         if (hp < 0.0) { hp = 0.0; }
         if (mp < 0.0) { mp = 0.0; }
         this.attributes.SetHp(hp);
@@ -269,8 +269,8 @@ public class ArpgActor {
     // 复活并恢复有效 MaxHp × hpPercent% 的生命（至少 1 点），
     // 同时置为存活；不影响 MP。
     public void Revive(double hpPercent) {
-        ArpgAttributes effective = this.EffectiveAttributes();
-        double amount = effective.MaxHp() * hpPercent / 100.0;
+        ArpgAttributes? effective = this.EffectiveAttributes();
+        double amount = effective!.MaxHp() * hpPercent / 100.0;
         if (amount < 1.0) { amount = 1.0; }
         this.attributes.SetHp(amount);
         this.alive = true;

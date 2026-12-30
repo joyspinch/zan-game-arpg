@@ -13,10 +13,10 @@ namespace Zan.Game.Arpg;
 // Connect/Send/Receive 均为 async；ReceiveMessageAsync 返回 null
 // 表示连接已断开（IsConnected 随之变 false）。
 public class ArpgTcpClientRuntime : IDisposable {
-    public TcpClientConfig config;
+    public TcpClientConfig? config;
     public nint sock;
     public bool connected;
-    public byte[] recvBuf;
+    public byte[]? recvBuf;
 
     // 由组件配置构造未连接的客户端运行时。
     public static ArpgTcpClientRuntime FromConfig(TcpClientConfig config) {
@@ -64,7 +64,7 @@ public class ArpgTcpClientRuntime : IDisposable {
         }
         Socket.SetNonBlocking(this.sock);
         int rc = await AsyncSocket.Connect(
-            this.sock, this.config.Ip(), this.config.Port());
+            this.sock, this.config!.Ip(), this.config!.Port());
         if (rc != 0) {
             Socket.Close(this.sock);
             this.sock = -1;
@@ -78,7 +78,7 @@ public class ArpgTcpClientRuntime : IDisposable {
     // 异步发送一条帧封装消息，返回 AsyncSocket.Send 的错误码
     // （0 为成功）。
     public async int SendMessageAsync(ArpgMessage message) {
-        byte[] buf = message.Encode();
+        byte[]? buf = message.Encode();
         return await AsyncSocket.Send(this.sock, buf, message.FrameLength());
     }
 
@@ -87,8 +87,8 @@ public class ArpgTcpClientRuntime : IDisposable {
     // 异步接收一条帧封装消息（假定一次读取收到完整帧）。读到
     // EOF/错误时把 IsConnected 置 false 并返回 null；帧不完整时
     // 也返回 null。接收缓冲容量取自 config.MessageLength()。
-    public async ArpgMessage ReceiveMessageAsync() {
-        int cap = this.config.MessageLength();
+    public async ArpgMessage? ReceiveMessageAsync() {
+        int cap = this.config!.MessageLength();
         if (this.recvBuf == null) {
             this.recvBuf = new byte[cap + 1];
         }
@@ -97,7 +97,7 @@ public class ArpgTcpClientRuntime : IDisposable {
             this.connected = false;
             return null;
         }
-        return ArpgMessage.Decode(this.recvBuf, n);
+        return ArpgMessage.Decode(this.recvBuf!, n);
     }
 
     // 关闭套接字并释放缓冲；未连接或已断开但仍持有套接字时也安全释放。

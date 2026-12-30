@@ -5,8 +5,8 @@ namespace Zan.Game.Arpg;
 // 运行中的增益实例：由 CreateFrom 从定义生成，剩余时长随 Tick 递减，
 // 周期触发计数供引擎结算周期效果。生命周期由宿主 Actor 管理。
 public class ArpgBuffInstance {
-    public ArpgBuffDefinition definition;
-    public weak ArpgActor source;
+    public ArpgBuffDefinition? definition;
+    public weak ArpgActor? source;
     public int remainingMilliseconds;
     public int triggerElapsedMilliseconds;
 
@@ -25,9 +25,9 @@ public class ArpgBuffInstance {
     }
 
     // 实例对应的增益定义。
-    public ArpgBuffDefinition Definition() { return this.definition; }
+    public ArpgBuffDefinition Definition() { return this.definition!; }
     // 施加者角色引用（可能为 null，如环境施加）。
-    public ArpgActor Source() { return this.source; }
+    public ArpgActor Source() { return this.source!; }
     // 剩余时长（毫秒）；-1 表示永久。
     public int RemainingMilliseconds() { return this.remainingMilliseconds; }
     // 是否永久增益（剩余时长小于 0）。
@@ -44,7 +44,7 @@ public class ArpgBuffInstance {
             this.remainingMilliseconds = this.remainingMilliseconds - deltaMilliseconds;
             if (this.remainingMilliseconds < 0) { this.remainingMilliseconds = 0; }
         }
-        int interval = this.definition.TriggerIntervalMilliseconds();
+        int interval = this.definition!.TriggerIntervalMilliseconds();
         if (interval <= 0) { return 0; }
         this.triggerElapsedMilliseconds =
             this.triggerElapsedMilliseconds + deltaMilliseconds;

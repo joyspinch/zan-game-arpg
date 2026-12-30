@@ -13,9 +13,9 @@ public class ArpgUiRuntime {
     public ArpgEvents systemEvents;
     public ArpgDataSource defaultDataSource;
     public List<ArpgWindow> windows;
-    public ArpgControl focusedControl;
-    public ArpgControl capturedControl;
-    public ArpgWindow capturedWindow;
+    public ArpgControl? focusedControl;
+    public ArpgControl? capturedControl;
+    public ArpgWindow? capturedWindow;
     public int capturedButton;
     private List<string> customPrefixedKeys;
     private List<string> customRawNames;
@@ -61,14 +61,14 @@ public class ArpgUiRuntime {
     // 返回第 index 个窗口实例；index 须在 [0, WindowCount) 内。
     public ArpgWindow WindowAt(int index) { return this.windows[index]; }
     // 返回当前持有焦点的控件；无焦点时为 null。
-    public ArpgControl FocusedControl() { return this.focusedControl; }
+    public ArpgControl FocusedControl() { return this.focusedControl!; }
     // 返回被指针按下捕获的控件（仅按下到抬起之间非 null）。
-    public ArpgControl CapturedControl() { return this.capturedControl; }
+    public ArpgControl CapturedControl() { return this.capturedControl!; }
     // 返回捕获的指针按键（ArpgPointerButton 值；未捕获时为 -1）。
     public int CapturedButton() { return this.capturedButton; }
 
     // 按 Id 查找窗口；未找到返回 null。
-    public ArpgWindow FindWindow(string id) {
+    public ArpgWindow? FindWindow(string id) {
         for (int i = 0; i < this.windows.Count; i = i + 1) {
             if (this.windows[i].Id() == id) { return this.windows[i]; }
         }
@@ -76,15 +76,15 @@ public class ArpgUiRuntime {
     }
 
     // 按 窗口 Id + 控件 Id 查找控件；任一级未找到返回 null。
-    public ArpgControl FindControl(string windowId, string controlId) {
-        ArpgWindow window = this.FindWindow(windowId);
+    public ArpgControl? FindControl(string windowId, string controlId) {
+        ArpgWindow? window = this.FindWindow(windowId);
         if (window == null) { return null; }
         return window.FindControl(controlId);
     }
 
     // 把玩家属性同步进默认数据源（id/name/level/hp 等英文与中文键、自定义属性与"属性.*"键）；无玩家时为空操作，框架每帧自动调用。
     public void SyncDefaultDataSource() {
-        ArpgActor player = this.world.Player();
+        ArpgActor? player = this.world.Player();
         if (player == null) { return; }
         ArpgAttributes attributes = player.Attributes();
         this.defaultDataSource.SetTextIfChanged("id", player.Id());
@@ -134,7 +134,7 @@ public class ArpgUiRuntime {
 
     // 命中测试窗口：x/y 为游戏画面坐标；穿透窗口（ClickThrough）不参与，置顶窗口优先于普通窗口；未命中返回 null。
     public ArpgWindow HitWindow(double x, double y) {
-        ArpgWindow best = null;
+        ArpgWindow? best = null;
         for (int i = 0; i < this.windows.Count; i = i + 1) {
             ArpgWindow window = this.windows[i];
             if (!window.ClickThrough() && window.HitTest(x, y)) {
@@ -145,13 +145,13 @@ public class ArpgUiRuntime {
                 }
             }
         }
-        return best;
+        return best!;
     }
 
     // 焦点管理：把焦点移交给 next（可为 null），原焦点控件在变化时失焦；由指针按下流程内部调用。
-    public void ClearFocus(ArpgControl next) {
+    public void ClearFocus(ArpgControl? next) {
         if (this.focusedControl != null && this.focusedControl != next) {
-            this.focusedControl.SetFocused(false, null);
+            this.focusedControl!.SetFocused(false, null);
         }
         this.focusedControl = next;
     }
@@ -187,11 +187,11 @@ public class ArpgUiRuntime {
         double x,
         double y
     ) {
-        ArpgWindow window = this.capturedWindow;
+        ArpgWindow? window = this.capturedWindow;
         if (window == null) { window = this.HitWindow(x, y); }
         if (window == null) { return false; }
         bool consumed = window.PointerUp(
-            this.capturedControl, button, modifiers, x, y);
+            this.capturedControl!, button, modifiers, x, y);
         this.capturedWindow = null;
         this.capturedControl = null;
         this.capturedButton = -1;
@@ -207,11 +207,11 @@ public class ArpgUiRuntime {
         double deltaX,
         double deltaY
     ) {
-        ArpgWindow window = this.capturedWindow;
+        ArpgWindow? window = this.capturedWindow;
         if (window == null) { window = this.HitWindow(x, y); }
         if (window == null) { return false; }
         return window.PointerMove(
-            this.capturedControl,
+            this.capturedControl!,
             button, modifiers, x, y, deltaX, deltaY);
     }
 }

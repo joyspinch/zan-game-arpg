@@ -8,13 +8,13 @@ namespace Zan.Game.Arpg;
 // 文本插入。通常经 ArpgTemplate 间接使用。
 public class ArpgTemplateParser {
     public string input;
-    public ArpgValue source;
+    public ArpgValue? source;
     public int position;
-    private byte[] outBuf;
+    private byte[]? outBuf;
     private int outLen;
 
     // 构造求值器：input 为模板原文，source 为 `&path&` 的解析根。
-    public ArpgTemplateParser(string input, ArpgValue source) {
+    public ArpgTemplateParser(string input, ArpgValue? source) {
         this.input = input;
         this.source = source;
         this.position = 0;
@@ -24,7 +24,7 @@ public class ArpgTemplateParser {
 
     private void InitOut(int cap) {
         int c = cap < 64 ? 64 : cap;
-        if (this.outBuf == null || this.outBuf.Length < c) {
+        if (this.outBuf == null || this.outBuf!.Length < c) {
             this.outBuf = new byte[c];
         }
         this.outLen = 0;
@@ -32,8 +32,8 @@ public class ArpgTemplateParser {
 
     private void EnsureOut(int add) {
         int need = this.outLen + add;
-        if (need <= this.outBuf.Length) { return; }
-        int cap = this.outBuf.Length * 2;
+        if (need <= this.outBuf!.Length) { return; }
+        int cap = this.outBuf!.Length * 2;
         if (cap < need) { cap = need; }
         byte[] next = new byte[cap];
         if (this.outLen > 0) {
@@ -65,7 +65,7 @@ public class ArpgTemplateParser {
                 long iv = (long)d;
                 if ((double)iv == d) {
                     this.EnsureOut(16);
-                    Span<byte> ob = new Span<byte>((nint)this.outBuf, this.outBuf.Length);
+                    Span<byte> ob = new Span<byte>((nint)this.outBuf, this.outBuf!.Length);
                     int start = this.outLen;
                     int pos = start;
                     long cur = iv;
@@ -238,7 +238,7 @@ public class ArpgTemplateParser {
             int first = (int)sp[start];
             int last = (int)sp[end - 1];
             if (first == 38 && last == 38) {
-                ArpgValue resolved = this.source.ResolveSlice(src, start + 1, end - 1);
+                ArpgValue? resolved = this.source!.ResolveSlice(src, start + 1, end - 1);
                 if (resolved == null) { return; }
                 kind = resolved.kind;
                 numVal = resolved.numberValue;
@@ -341,7 +341,7 @@ public class ArpgTemplateParser {
             int first = (int)sp[0];
             int last = (int)sp[n - 1];
             if (first == 38 && last == 38) {
-                ArpgValue resolved = this.source.ResolveSlice(newValue, 1, n - 1);
+                ArpgValue? resolved = this.source!.ResolveSlice(newValue, 1, n - 1);
                 if (resolved == null) { return ArpgValue.Null(); }
                 return resolved;
             }
@@ -624,7 +624,7 @@ public class ArpgTemplateParser {
                     pos = pos + 1;
                 } else {
                     if (pos > litStart) { this.AppendSlice(src, litStart, pos - litStart); }
-                    ArpgValue resolved = this.source.ResolveSlice(src, pos + 1, close);
+                    ArpgValue? resolved = this.source!.ResolveSlice(src, pos + 1, close);
                     if (resolved != null) { this.AppendValue(resolved); }
                     pos = close + 1;
                     litStart = pos;

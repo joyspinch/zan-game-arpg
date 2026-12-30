@@ -9,9 +9,9 @@ namespace Zan.Game.Arpg.Data;
 
 public class ArpgSaveEquipmentEntity {
     [Column(Name = "slot")]
-    public string slot;
+    public string slot = "";
     [Column(Name = "equip_slot")]
-    public string equip_slot;
+    public string equip_slot = "";
     [Column(Name = "item_name")]
-    public string item_name;
+    public string item_name = "";
 }

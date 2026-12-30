@@ -17,7 +17,7 @@ public class ArpgNode {
     public int frameIndex;
     public int frameElapsed;
     private int lastEvalRevision;
-    private ArpgDataSource lastEvalSource;
+    private ArpgDataSource? lastEvalSource;
 
     // 构造节点实例；defaultSource 为定义未绑定数据源时的继承来源，构造即触发 Created 事件。
     public ArpgNode(

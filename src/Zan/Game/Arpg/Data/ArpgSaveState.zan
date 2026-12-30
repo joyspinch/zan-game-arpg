@@ -14,10 +14,10 @@ public class ArpgSaveState : IDisposable {
     public int heroMp;
     public int heroExperience;
     public int heroRage;
-    public List<ArpgSaveItem> items;
-    public List<ArpgSaveEquipment> equipment;
-    public List<ArpgSaveSkill> skills;
-    public List<ArpgSaveBuff> buffs;
+    public List<ArpgSaveItem>? items;
+    public List<ArpgSaveEquipment>? equipment;
+    public List<ArpgSaveSkill>? skills;
+    public List<ArpgSaveBuff>? buffs;
 
     public ArpgSaveState(
         string mapName,
@@ -53,26 +53,26 @@ public class ArpgSaveState : IDisposable {
     // 追加一个背包条目；name 为空串或 quantity ≤ 0 时忽略，返回 this。
     public ArpgSaveState AddItem(string name, int quantity) {
         if (name != "" && quantity > 0) {
-            this.items.Add(new ArpgSaveItem(name, quantity));
+            this.items!.Add(new ArpgSaveItem(name, quantity));
         }
         return this;
     }
     // 追加一件已装备物品；slot 或 itemName 为空串时忽略，返回 this。
     public ArpgSaveState AddEquipment(string slot, string itemName) {
         if (slot != "" && itemName != "") {
-            this.equipment.Add(new ArpgSaveEquipment(slot, itemName));
+            this.equipment!.Add(new ArpgSaveEquipment(slot, itemName));
         }
         return this;
     }
     // 追加一个已学技能；name 为空串时忽略，返回 this。
     public ArpgSaveState AddSkill(string name) {
-        if (name != "") { this.skills.Add(new ArpgSaveSkill(name)); }
+        if (name != "") { this.skills!.Add(new ArpgSaveSkill(name)); }
         return this;
     }
     // 追加一个生效中的增益；name 为空串时忽略，remaining 为剩余
     // 毫秒数，返回 this。
     public ArpgSaveState AddBuff(string name, int remaining) {
-        if (name != "") { this.buffs.Add(new ArpgSaveBuff(name, remaining)); }
+        if (name != "") { this.buffs!.Add(new ArpgSaveBuff(name, remaining)); }
         return this;
     }
 
@@ -95,19 +95,19 @@ public class ArpgSaveState : IDisposable {
     // 主角怒气（构造时为 0，经 SetProgress 写入）。
     public int HeroRage() { return this.heroRage; }
     // 背包条目数。
-    public int ItemCount() { return this.items.Count; }
+    public int ItemCount() { return this.items!.Count; }
     // 第 index 个背包条目；越界行为由底层 List 决定（抛错）。
     public ArpgSaveItem ItemAt(int index) { return this.items[index]; }
     // 已装备条目数。
-    public int EquipmentCount() { return this.equipment.Count; }
+    public int EquipmentCount() { return this.equipment!.Count; }
     // 第 index 个已装备条目；越界行为由底层 List 决定（抛错）。
     public ArpgSaveEquipment EquipmentAt(int index) { return this.equipment[index]; }
     // 已学技能数。
-    public int SkillCount() { return this.skills.Count; }
+    public int SkillCount() { return this.skills!.Count; }
     // 第 index 个已学技能；越界行为由底层 List 决定（抛错）。
     public ArpgSaveSkill SkillAt(int index) { return this.skills[index]; }
     // 生效中增益数。
-    public int BuffCount() { return this.buffs.Count; }
+    public int BuffCount() { return this.buffs!.Count; }
     // 第 index 个生效中增益；越界行为由底层 List 决定（抛错）。
     public ArpgSaveBuff BuffAt(int index) { return this.buffs[index]; }
 

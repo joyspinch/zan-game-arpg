@@ -5,7 +5,7 @@ namespace Zan.Game.Arpg;
 // 音乐播放状态：由 Play/Pause/Stop 驱动，音频适配器据此
 // 控制原生混音器。
 public class ArpgMusic : IDisposable {
-    public string resource;
+    public string? resource;
     public double volume;
     public double pitch;
     public int channel;
@@ -53,7 +53,7 @@ public class ArpgMusic : IDisposable {
     // 停止播放：状态无条件回到 Stopped。
     public void Stop() { this.state = MusicState.Stopped; }
     // 音乐资源路径。
-    public string Resource() { return this.resource; }
+    public string Resource() { return this.resource!; }
     // 音量（默认 1.0）。
     public double Volume() { return this.volume; }
     // 音调/速度倍率（默认 1.0）。

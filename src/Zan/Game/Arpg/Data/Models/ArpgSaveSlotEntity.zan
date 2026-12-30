@@ -10,9 +10,9 @@ namespace Zan.Game.Arpg.Data;
 public class ArpgSaveSlotEntity {
     [Id]
     [Column(Name = "slot")]
-    public string slot;
+    public string slot = "";
     [Column(Name = "map_name")]
-    public string map_name;
+    public string map_name = "";
     [Column(Name = "hero_x")]
     public int hero_x;
     [Column(Name = "hero_y")]

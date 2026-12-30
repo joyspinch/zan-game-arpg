@@ -43,8 +43,8 @@ public class ArpgNodeDefinition {
     public bool loopAnimation;
     public bool autoPlay;
     public List<string> animationFrames;
-    public ArpgNineSlice nineSlice;
-    public ArpgDataSource dataSource;
+    public ArpgNineSlice? nineSlice;
+    public ArpgDataSource? dataSource;
     public ArpgNodeEventHandlers events;
 
     // 构造节点定义：id 为节点唯一标识，kind 取 ArpgNodeKind 常量，x/y/width/height 为像素。
@@ -166,9 +166,9 @@ public class ArpgNodeDefinition {
     // 返回第 index 帧的资源 Id；index 越界行为未定义（调用方需保证 0 <= index < AnimationFrameCount）。
     public string AnimationFrameAt(int index) { return this.animationFrames[index]; }
     // 返回九宫格描述；未设置时为 null。
-    public ArpgNineSlice NineSlice() { return this.nineSlice; }
+    public ArpgNineSlice NineSlice() { return this.nineSlice!; }
     // 返回数据源；未设置时为 null（运行时继承控件/窗口数据源）。
-    public ArpgDataSource DataSource() { return this.dataSource; }
+    public ArpgDataSource DataSource() { return this.dataSource!; }
     // 返回节点事件槽位集合（单播）。
     public ArpgNodeEventHandlers Events() { return this.events; }
 

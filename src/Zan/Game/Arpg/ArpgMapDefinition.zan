@@ -21,7 +21,7 @@ public class ArpgMapDefinition {
     public List<ArpgMapSpawn> spawns;
     public List<ArpgMapPortal> portals;
     // O(1) 扁平阻挡网格缓存（0=未写, 1=可通行, 2=阻挡），首查惰性构建、AddCell 置脏。
-    private byte[] blockedGrid;
+    private byte[]? blockedGrid;
     private int blockedCachedCount;
 
     public ArpgMapDefinition(string id, int columns, int rows) {
@@ -128,8 +128,8 @@ public class ArpgMapDefinition {
             long totalL = (long)this.columns * (long)this.rows;
             if (totalL <= 4194304L) {
                 int total = (int)totalL;
-                if (this.blockedGrid == null || this.blockedGrid.Length != total || this.blockedCachedCount != n) {
-                    if (this.blockedGrid == null || this.blockedGrid.Length != total) {
+                if (this.blockedGrid == null || this.blockedGrid!.Length != total || this.blockedCachedCount != n) {
+                    if (this.blockedGrid == null || this.blockedGrid!.Length != total) {
                         this.blockedGrid = new byte[total];
                     } else {
                         for (int k = 0; k < total; k = k + 1) { this.blockedGrid[k] = (byte)0; }

@@ -6,7 +6,7 @@ namespace Zan.Game.Arpg;
 // 单个动画属性目标：属性名 + 终值/增量。to 步骤中 amount 为
 // 绝对终值，by 步骤中为相对增量。
 public class TweenTarget {
-    public string prop;  // property name, e.g. "x" / "y" / "透明度"
+    public string prop = ""; // property name, e.g. "x" / "y" / "透明度"
     public double amount;  // 目标值
 
     // 构造属性目标。

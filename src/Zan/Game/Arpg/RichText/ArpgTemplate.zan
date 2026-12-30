@@ -15,7 +15,7 @@ public class ArpgTemplate {
     // 用数据源求值模板：展开 `&path&` 与 {if} 分支后返回结果
     // 文本。template 为 null/空返回 ""；纯静态文本零分配直返；source 为 null 时按
     // 空对象求值（占位符解析为空）。
-    public static string Evaluate(string template, ArpgDataSource source) {
+    public static string Evaluate(string template, ArpgDataSource? source) {
         if (template == null || template == "") { return ""; }
         if (!ArpgTemplate.HasSyntax(template)) { return template; }
         ArpgValue root = source != null ? source.Root() : ArpgValue.Object();
@@ -29,7 +29,7 @@ public class ArpgTemplate {
     public static string EvaluateValue(string template, ArpgValue source) {
         if (template == null || template == "") { return ""; }
         if (!ArpgTemplate.HasSyntax(template)) { return template; }
-        ArpgValue root = source;
+        ArpgValue? root = source;
         if (root == null) { root = ArpgValue.Object(); }
         ArpgTemplateParser parser = new ArpgTemplateParser(template, root);
         return parser.EvaluateAll();

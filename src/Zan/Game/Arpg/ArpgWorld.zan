@@ -8,14 +8,14 @@ namespace Zan.Game.Arpg;
 // 全部角色实例与玩家引用；所有玩法操作（移动/物品/装备/
 // buff/技能/传送门/时间推进）都从这里进入。
 public class ArpgWorld {
-    public ArpgProject project;
-    public ArpgMapDefinition currentMap;
-    public List<ArpgActor> actors;
-    public ArpgActor player;
+    public ArpgProject? project;
+    public ArpgMapDefinition? currentMap;
+    public List<ArpgActor> actors = new List<ArpgActor>();
+    public ArpgActor? player;
     public int nextInstanceId;
-    public ArpgEvents systemEvents;
-    public ArpgGameplayEvents gameplayEvents;
-    public ArpgRandom random;
+    public ArpgEvents? systemEvents;
+    public ArpgGameplayEvents? gameplayEvents;
+    public ArpgRandom? random;
 
     // 构造一个未进图的空世界，绑定事件总线；随机数使用固定
     // 种子 19790327（回放/测试确定性）。
@@ -37,13 +37,13 @@ public class ArpgWorld {
     }
 
     // 所属项目。
-    public ArpgProject Project() { return this.project; }
+    public ArpgProject Project() { return this.project!; }
     // 当前所在地图定义；未进图为 null。
-    public ArpgMapDefinition CurrentMap() { return this.currentMap; }
+    public ArpgMapDefinition CurrentMap() { return this.currentMap!; }
     // 玩家实例；未进图或项目没有默认玩家为 null。
-    public ArpgActor Player() { return this.player; }
+    public ArpgActor Player() { return this.player!; }
     // 玩法事件总线（与传入的一致）。
-    public ArpgGameplayEvents GameplayEvents() { return this.gameplayEvents; }
+    public ArpgGameplayEvents GameplayEvents() { return this.gameplayEvents!; }
     // 场上角色数（含玩家）。
     public int ActorCount() { return this.actors.Count; }
     // 第 index 个角色（不查越界）。
@@ -51,16 +51,16 @@ public class ArpgWorld {
 
     // 追加新的玩家角色实例（等级钳制到 ≥1，空 faction 不覆盖）。
     // 定义不存在、未进入地图或坐标越界时返回 null。
-    public ArpgActor CreateActor(
+    public ArpgActor? CreateActor(
         string actorId,
         string faction,
         int gridX,
         int gridY,
         int level
     ) {
-        ArpgActorDefinition definition = this.project.FindActor(actorId);
+        ArpgActorDefinition? definition = this.project!.FindActor(actorId);
         if (definition == null || this.currentMap == null
-            || !this.currentMap.IsInside(gridX, gridY)) {
+            || !this.currentMap!.IsInside(gridX, gridY)) {
             return null;
         }
         ArpgActor actor = ArpgActor.FromDefinition(
@@ -78,7 +78,7 @@ public class ArpgWorld {
 
     // 进入项目默认地图；没有默认地图时返回 false。
     public bool EnterDefaultMap() {
-        ArpgMapDefinition map = this.project.DefaultMap();
+        ArpgMapDefinition? map = this.project!.DefaultMap();
         if (map == null) { return false; }
         return this.EnterMap(map.Id());
     }
@@ -93,30 +93,30 @@ public class ArpgWorld {
     // 实例，否则用默认玩家重建并置于地图出生点；随后按地图
     // spawn 表刷出角色。成功后触发 MapChanged 事件；地图不存在
     // 返回 false。
-    public bool LoadMap(string mapId, ArpgActor preservedPlayer, int portalId) {
-        ArpgMapDefinition map = this.project.FindMap(mapId);
+    public bool LoadMap(string mapId, ArpgActor? preservedPlayer, int portalId) {
+        ArpgMapDefinition? map = this.project!.FindMap(mapId);
         if (map == null) { return false; }
         string previousMapId = "";
-        if (this.currentMap != null) { previousMapId = this.currentMap.Id(); }
+        if (this.currentMap != null) { previousMapId = this.currentMap!.Id(); }
         this.currentMap = map;
         this.actors = new List<ArpgActor>();
         this.player = preservedPlayer;
 
         if (this.player == null) {
-            ArpgActorDefinition playerDefinition = this.project.DefaultPlayer();
+            ArpgActorDefinition? playerDefinition = this.project!.DefaultPlayer();
             if (playerDefinition != null) {
                 this.player = ArpgActor.FromDefinition("player", playerDefinition);
-                this.ApplyStartingBuffs(this.player, playerDefinition);
+                this.ApplyStartingBuffs(this.player!, playerDefinition);
             }
         }
         if (this.player != null) {
-            this.player.SetGridPosition(map.InitialGridX(), map.InitialGridY());
+            this.player!.SetGridPosition(map.InitialGridX(), map.InitialGridY());
             this.actors.Add(this.player);
         }
 
         for (int i = 0; i < map.SpawnCount(); i = i + 1) {
             ArpgMapSpawn spawn = map.SpawnAt(i);
-            ArpgActorDefinition definition = this.project.FindActor(spawn.ActorId());
+            ArpgActorDefinition? definition = this.project!.FindActor(spawn.ActorId());
             if (definition != null) {
                 for (int n = 0; n < spawn.Count(); n = n + 1) {
                     string instanceId =
@@ -135,8 +135,8 @@ public class ArpgWorld {
                 }
             }
         }
-        this.gameplayEvents.RaiseMapChanged(
-            previousMapId, this.currentMap.Id(), portalId);
+        this.gameplayEvents!.RaiseMapChanged(
+            previousMapId, this.currentMap!.Id(), portalId);
         return true;
     }
 
@@ -158,7 +158,7 @@ public class ArpgWorld {
         if (!actor.IsAlive() || this.HasMovementRestriction(actor)) {
             return false;
         }
-        if (!this.currentMap.IsInside(x, y) || this.currentMap.IsBlocked(x, y)) {
+        if (!this.currentMap!.IsInside(x, y) || this.currentMap!.IsBlocked(x, y)) {
             return false;
         }
         actor.SetGridPosition(x, y);
@@ -191,15 +191,15 @@ public class ArpgWorld {
     // 时触发系统提示 4（背包已满）。count ≤ 0 或物品不存在返回 0。
     public int AddItem(ArpgActor actor, string itemId, int count) {
         if (actor == null || count <= 0) { return 0; }
-        ArpgItemDefinition item = this.project.FindItem(itemId);
+        ArpgItemDefinition? item = this.project!.FindItem(itemId);
         if (item == null) { return 0; }
         int added = actor.Inventory().Add(item, count);
         if (added > 0) {
-            this.gameplayEvents.RaiseItemChanged(
+            this.gameplayEvents!.RaiseItemChanged(
                 actor, item, actor.Inventory().QuantityOf(itemId));
         }
         if (added < count) {
-            this.systemEvents.RaiseSystemPrompt(4, "Inventory is full.");
+            this.systemEvents!.RaiseSystemPrompt(4, "Inventory is full.");
         }
         return added;
     }
@@ -211,36 +211,36 @@ public class ArpgWorld {
     // ItemChanged/ItemUsed。失败返回 false（不消耗）。
     public bool UseItem(ArpgActor actor, string itemId) {
         if (actor == null || !actor.IsAlive()) { return false; }
-        ArpgItemDefinition item = this.project.FindItem(itemId);
+        ArpgItemDefinition? item = this.project!.FindItem(itemId);
         if (item == null
             || item.Category() == ArpgItemCategory.Equipment()
             || actor.Inventory().QuantityOf(itemId) <= 0) {
             return false;
         }
         if (actor.Level() < item.RequiredLevel()) {
-            this.systemEvents.RaiseSystemPrompt(
+            this.systemEvents!.RaiseSystemPrompt(
                 3, "Actor level is too low for this item.");
             return false;
         }
         string cooldownName = item.CooldownGroup();
         if (cooldownName == "") { cooldownName = "item:" + item.Id(); }
         if (!actor.Cooldowns().IsReady(cooldownName)) {
-            this.systemEvents.RaiseSystemPrompt(2, "Item is cooling down.");
+            this.systemEvents!.RaiseSystemPrompt(2, "Item is cooling down.");
             return false;
         }
 
-        ArpgAttributes effective = actor.EffectiveAttributes();
+        ArpgAttributes? effective = actor.EffectiveAttributes();
         double hp = (double)item.RestoreHp()
-            + effective.MaxHp() * item.RestoreHpPercent() / 100.0;
+            + effective!.MaxHp() * item.RestoreHpPercent() / 100.0;
         double mp = (double)item.RestoreMp()
-            + effective.MaxMp() * item.RestoreMpPercent() / 100.0;
+            + effective!.MaxMp() * item.RestoreMpPercent() / 100.0;
         if (!actor.Inventory().Remove(itemId, 1)) { return false; }
         actor.Heal(hp, mp);
         actor.Cooldowns().Start(
             cooldownName, item.CooldownMilliseconds());
-        this.gameplayEvents.RaiseItemChanged(
+        this.gameplayEvents!.RaiseItemChanged(
             actor, item, actor.Inventory().QuantityOf(itemId));
-        this.gameplayEvents.RaiseItemUsed(actor, item);
+        this.gameplayEvents!.RaiseItemUsed(actor, item);
         return true;
     }
 
@@ -250,10 +250,10 @@ public class ArpgWorld {
     // 返回 false。
     public bool EquipItem(ArpgActor actor, string itemId, string slot) {
         if (actor == null || actor.Level() < 1) { return false; }
-        ArpgItemDefinition item = this.project.FindItem(itemId);
+        ArpgItemDefinition? item = this.project!.FindItem(itemId);
         if (item == null || actor.Level() < item.RequiredLevel()) {
             if (item != null) {
-                this.systemEvents.RaiseSystemPrompt(
+                this.systemEvents!.RaiseSystemPrompt(
                     3, "Actor level is too low for this item.");
             }
             return false;
@@ -262,7 +262,7 @@ public class ArpgWorld {
             slot, item, actor.Inventory());
         if (equipped) {
             actor.ClampVitals();
-            this.gameplayEvents.RaiseItemChanged(
+            this.gameplayEvents!.RaiseItemChanged(
                 actor, item, actor.Inventory().QuantityOf(itemId));
         }
         return equipped;
@@ -272,13 +272,13 @@ public class ArpgWorld {
     // 生命值并触发 ItemChanged。槽位为空返回 false。
     public bool UnequipItem(ArpgActor actor, string slot) {
         if (actor == null) { return false; }
-        ArpgItemDefinition item = actor.Equipment().Get(slot);
+        ArpgItemDefinition? item = actor.Equipment().Get(slot);
         if (item == null) { return false; }
         bool unequipped = actor.Equipment().Unequip(
             slot, actor.Inventory());
         if (unequipped) {
             actor.ClampVitals();
-            this.gameplayEvents.RaiseItemChanged(
+            this.gameplayEvents!.RaiseItemChanged(
                 actor, item, actor.Inventory().QuantityOf(item.Id()));
         }
         return unequipped;
@@ -287,20 +287,20 @@ public class ArpgWorld {
     // 给存活角色施加增益：unique=true 时先移除同 id 旧实例。
     // 成功后钳制生命值并触发 BuffChanged(added=true)；角色死亡
     // 或增益定义不存在返回 null。
-    public ArpgBuffInstance ApplyBuff(
+    public ArpgBuffInstance? ApplyBuff(
         ArpgActor actor,
         string buffId,
         ArpgActor source,
         bool unique
     ) {
         if (actor == null || !actor.IsAlive()) { return null; }
-        ArpgBuffDefinition definition = this.project.FindBuff(buffId);
+        ArpgBuffDefinition? definition = this.project!.FindBuff(buffId);
         if (definition == null) { return null; }
-        ArpgBuffInstance instance =
+        ArpgBuffInstance? instance =
             actor.ApplyBuff(definition, source, unique);
         if (instance != null) {
             actor.ClampVitals();
-            this.gameplayEvents.RaiseBuffChanged(actor, instance, true);
+            this.gameplayEvents!.RaiseBuffChanged(actor, instance, true);
         }
         return instance;
     }
@@ -315,7 +315,7 @@ public class ArpgWorld {
             ArpgBuffInstance instance = actor.BuffInstanceAt(i);
             if (instance.Definition().Id() == buffId) {
                 actor.RemoveBuffAt(i);
-                this.gameplayEvents.RaiseBuffChanged(actor, instance, false);
+                this.gameplayEvents!.RaiseBuffChanged(actor, instance, false);
                 removed = true;
             }
             i = i - 1;
@@ -336,7 +336,7 @@ public class ArpgWorld {
         string skillId,
         ArpgActor target
     ) {
-        ArpgSkillDefinition skill = this.project.FindSkill(skillId);
+        ArpgSkillDefinition? skill = this.project!.FindSkill(skillId);
         if (skill == null) {
             return this.ResolveCast(new ArpgSkillCastResult(
                 ArpgSkillCastStatus.UnknownSkill(), caster, target, null));
@@ -365,7 +365,7 @@ public class ArpgWorld {
         }
         string cooldownName = "skill:" + skill.Id();
         if (!caster.Cooldowns().IsReady(cooldownName)) {
-            this.systemEvents.RaiseSystemPrompt(1, "Skill is cooling down.");
+            this.systemEvents!.RaiseSystemPrompt(1, "Skill is cooling down.");
             return this.ResolveCast(new ArpgSkillCastResult(
                 ArpgSkillCastStatus.Cooldown(), caster, target, skill));
         }
@@ -381,18 +381,18 @@ public class ArpgWorld {
         this.RemoveConditionalBuffs(caster, 2);
         bool hit = skill.AlwaysHit();
         if (!hit) {
-            hit = this.random.NextPercent()
+            hit = this.random!.NextPercent()
                 <= ArpgCombat.HitChance(caster, target);
         }
         bool critical = false;
         double damage = 0.0;
         if (hit) {
-            ArpgAttributes sourceAttributes = caster.EffectiveAttributes();
+            ArpgAttributes? sourceAttributes = caster.EffectiveAttributes();
             critical = skill.AlwaysCritical();
             if (!critical) {
                 int criticalChance = MathUtil.Clamp(
-                    (int)sourceAttributes.CriticalChance(), 0, 100);
-                critical = this.random.NextPercent() <= criticalChance;
+                    (int)sourceAttributes!.CriticalChance(), 0, 100);
+                critical = this.random!.NextPercent() <= criticalChance;
             }
             damage = ArpgCombat.Damage(
                 caster, target, skill, critical);
@@ -410,7 +410,7 @@ public class ArpgWorld {
 
     // 触发 SkillResolved 事件并原样返回 result。
     public ArpgSkillCastResult ResolveCast(ArpgSkillCastResult result) {
-        this.gameplayEvents.RaiseSkillResolved(result);
+        this.gameplayEvents!.RaiseSkillResolved(result);
         return result;
     }
 
@@ -428,13 +428,13 @@ public class ArpgWorld {
         bool wasAlive = target.IsAlive();
         double applied = target.TakeDamage(amount);
         if (applied > 0.0) {
-            this.gameplayEvents.RaiseActorDamaged(
+            this.gameplayEvents!.RaiseActorDamaged(
                 source, target, applied, critical);
             this.RemoveConditionalBuffs(target, 3);
         }
         if (wasAlive && !target.IsAlive()) {
             this.RemoveConditionalBuffs(target, 4);
-            this.gameplayEvents.RaiseActorDied(target, source);
+            this.gameplayEvents!.RaiseActorDied(target, source);
         }
         return applied;
     }
@@ -453,7 +453,7 @@ public class ArpgWorld {
             if (condition == 4 && definition.RemoveOnDeath()) { remove = true; }
             if (remove) {
                 actor.RemoveBuffAt(i);
-                this.gameplayEvents.RaiseBuffChanged(actor, instance, false);
+                this.gameplayEvents!.RaiseBuffChanged(actor, instance, false);
                 removed = true;
             }
             i = i - 1;
@@ -510,7 +510,7 @@ public class ArpgWorld {
                 if (instance.IsExpired()) {
                     actor.RemoveBuffAt(buffIndex);
                     actor.ClampVitals();
-                    this.gameplayEvents.RaiseBuffChanged(
+                    this.gameplayEvents!.RaiseBuffChanged(
                         actor, instance, false);
                 }
                 buffIndex = buffIndex - 1;
@@ -525,18 +525,18 @@ public class ArpgWorld {
         if (actor == null || actor != this.player || this.currentMap == null) {
             return false;
         }
-        for (int i = 0; i < this.currentMap.PortalCount(); i = i + 1) {
-            ArpgMapPortal portal = this.currentMap.PortalAt(i);
+        for (int i = 0; i < this.currentMap!.PortalCount(); i = i + 1) {
+            ArpgMapPortal portal = this.currentMap!.PortalAt(i);
             if (portal.GridX() == actor.GridX()
                 && portal.GridY() == actor.GridY()) {
-                ArpgActor preservedPlayer = this.player;
+                ArpgActor? preservedPlayer = this.player;
                 if (!this.LoadMap(
                     portal.TargetMapId(), preservedPlayer, portal.Id())) {
                     return false;
                 }
-                preservedPlayer.SetGridPosition(
+                preservedPlayer!.SetGridPosition(
                     portal.TargetGridX(), portal.TargetGridY());
-                preservedPlayer.SetDirection(portal.TargetDirection());
+                preservedPlayer!.SetDirection(portal.TargetDirection());
                 return true;
             }
         }

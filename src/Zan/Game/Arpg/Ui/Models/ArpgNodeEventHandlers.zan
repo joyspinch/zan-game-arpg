@@ -6,13 +6,13 @@ namespace Zan.Game.Arpg;
 // 前者。经 ArpgNodeDefinition.Events() 获取；业务代码调用 On* 注册
 // 回调，框架在节点生命周期内触发 Raise*，不要手动调用 Raise*。
 public class ArpgNodeEventHandlers {
-    public ArpgNodeCreated created;
-    public ArpgNodeUpdated updated;
-    public ArpgNodePointerChanged pointerDown;
-    public ArpgNodePointerChanged pointerUp;
-    public ArpgNodePointerChanged pointerMove;
-    public ArpgNodeFocusChanged focusChanged;
-    public ArpgNodeCustomEvent customEvent;
+    public ArpgNodeCreated? created;
+    public ArpgNodeUpdated? updated;
+    public ArpgNodePointerChanged? pointerDown;
+    public ArpgNodePointerChanged? pointerUp;
+    public ArpgNodePointerChanged? pointerMove;
+    public ArpgNodeFocusChanged? focusChanged;
+    public ArpgNodeCustomEvent? customEvent;
 
     // 注册节点实例化完成回调（节点运行时创建后触发一次）。
     public void OnCreated(ArpgNodeCreated handler) { this.created = handler; }
@@ -41,13 +41,13 @@ public class ArpgNodeEventHandlers {
 
     // 触发实例化回调；未注册 handler 时为空操作。
     public void RaiseCreated(string nodeId) {
-        ArpgNodeCreated handler = this.created;
+        ArpgNodeCreated? handler = this.created;
         if (handler != null) { handler(nodeId); }
     }
 
     // 触发每帧更新回调；未注册 handler 时为空操作。
     public void RaiseUpdated(string nodeId, int deltaMilliseconds) {
-        ArpgNodeUpdated handler = this.updated;
+        ArpgNodeUpdated? handler = this.updated;
         if (handler != null) { handler(nodeId, deltaMilliseconds); }
     }
 
@@ -59,7 +59,7 @@ public class ArpgNodeEventHandlers {
         double x,
         double y
     ) {
-        ArpgNodePointerChanged handler = this.pointerDown;
+        ArpgNodePointerChanged? handler = this.pointerDown;
         if (handler == null) { return false; }
         return handler(nodeId, button, modifiers, x, y);
     }
@@ -72,7 +72,7 @@ public class ArpgNodeEventHandlers {
         double x,
         double y
     ) {
-        ArpgNodePointerChanged handler = this.pointerUp;
+        ArpgNodePointerChanged? handler = this.pointerUp;
         if (handler == null) { return false; }
         return handler(nodeId, button, modifiers, x, y);
     }
@@ -85,20 +85,20 @@ public class ArpgNodeEventHandlers {
         double x,
         double y
     ) {
-        ArpgNodePointerChanged handler = this.pointerMove;
+        ArpgNodePointerChanged? handler = this.pointerMove;
         if (handler == null) { return false; }
         return handler(nodeId, button, modifiers, x, y);
     }
 
     // 触发焦点变化回调；未注册 handler 时为空操作。
     public void RaiseFocusChanged(string nodeId, bool focused) {
-        ArpgNodeFocusChanged handler = this.focusChanged;
+        ArpgNodeFocusChanged? handler = this.focusChanged;
         if (handler != null) { handler(nodeId, focused); }
     }
 
     // 触发自定义事件回调；未注册 handler 时为空操作。
     public void RaiseCustom(string nodeId, string name, string payload) {
-        ArpgNodeCustomEvent handler = this.customEvent;
+        ArpgNodeCustomEvent? handler = this.customEvent;
         if (handler != null) { handler(nodeId, name, payload); }
     }
 }

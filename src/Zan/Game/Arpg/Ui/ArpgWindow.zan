@@ -16,7 +16,7 @@ public class ArpgWindow {
     public bool visible;
     public bool dragging;
     private int lastEvalRevision;
-    private ArpgDataSource lastEvalSource;
+    private ArpgDataSource? lastEvalSource;
 
     // 构造窗口实例：按定义实例化全部控件；初始可见时构造即触发 Created 与 Opened。
     public ArpgWindow(
@@ -88,7 +88,7 @@ public class ArpgWindow {
     public ArpgControl ControlAt(int index) { return this.controls[index]; }
 
     // 按 Id 查找控件；未找到返回 null。
-    public ArpgControl FindControl(string id) {
+    public ArpgControl? FindControl(string id) {
         for (int i = 0; i < this.controls.Count; i = i + 1) {
             if (this.controls[i].Id() == id) { return this.controls[i]; }
         }
@@ -149,7 +149,7 @@ public class ArpgWindow {
     public ArpgControl HitControl(double x, double y) {
         double localX = x - (double)this.x;
         double localY = y - (double)this.y;
-        ArpgControl best = null;
+        ArpgControl? best = null;
         for (int i = 0; i < this.controls.Count; i = i + 1) {
             ArpgControl control = this.controls[i];
             if (control.MouseEvents() && control.HitTest(localX, localY)
@@ -157,7 +157,7 @@ public class ArpgWindow {
                 best = control;
             }
         }
-        return best;
+        return best!;
     }
 
     // 框架指针按下入口：先分发给命中的控件，未消费再交给窗口 handler；空白处左键按下且 Movable 时进入窗口拖动；返回是否被消费。

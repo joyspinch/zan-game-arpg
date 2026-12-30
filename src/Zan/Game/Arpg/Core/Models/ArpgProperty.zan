@@ -5,10 +5,10 @@ public struct ArpgProperty {
     // 属性名。
     public string key;
     // 属性值。
-    public ArpgValue propertyValue;
+    public ArpgValue? propertyValue;
 
     // 构造一个键值属性对。
-    public ArpgProperty(string key, ArpgValue newValue) {
+    public ArpgProperty(string key, ArpgValue? newValue) {
         this.key = key;
         this.propertyValue = newValue;
     }

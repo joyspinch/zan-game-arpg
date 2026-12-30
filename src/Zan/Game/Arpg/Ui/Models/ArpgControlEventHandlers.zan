@@ -7,17 +7,17 @@ namespace Zan.Game.Arpg;
 // 注册回调，框架在控件生命周期与指针交互时触发 Raise*，不要手动
 // 调用 Raise*。Prefab 控件还会叠加触发 Prefab 自身的 handler。
 public class ArpgControlEventHandlers {
-    public ArpgControlCreated created;
-    public ArpgControlUpdated updated;
-    public ArpgControlPointerChanged pointerDown;
-    public ArpgControlPointerChanged pointerUp;
-    public ArpgControlPointerChanged pointerMove;
-    public ArpgControlFocusChanged focusChanged;
-    public ArpgControlDragged dragged;
-    public ArpgControlLinkActivated linkActivated;
-    public ArpgControlActivated activated;
-    public ArpgControlValueChanged valueChanged;
-    public ArpgControlCustomEvent customEvent;
+    public ArpgControlCreated? created;
+    public ArpgControlUpdated? updated;
+    public ArpgControlPointerChanged? pointerDown;
+    public ArpgControlPointerChanged? pointerUp;
+    public ArpgControlPointerChanged? pointerMove;
+    public ArpgControlFocusChanged? focusChanged;
+    public ArpgControlDragged? dragged;
+    public ArpgControlLinkActivated? linkActivated;
+    public ArpgControlActivated? activated;
+    public ArpgControlValueChanged? valueChanged;
+    public ArpgControlCustomEvent? customEvent;
 
     // 注册控件实例化完成回调（含 Prefab 节点展开后触发一次）。
     public void OnCreated(ArpgControlCreated handler) { this.created = handler; }
@@ -60,13 +60,13 @@ public class ArpgControlEventHandlers {
 
     // 触发控件实例化回调；未注册 handler 时为空操作。
     public void RaiseCreated(string controlId) {
-        ArpgControlCreated handler = this.created;
+        ArpgControlCreated? handler = this.created;
         if (handler != null) { handler(controlId); }
     }
 
     // 触发控件每帧更新回调；未注册 handler 时为空操作。
     public void RaiseUpdated(string controlId, int deltaMilliseconds) {
-        ArpgControlUpdated handler = this.updated;
+        ArpgControlUpdated? handler = this.updated;
         if (handler != null) { handler(controlId, deltaMilliseconds); }
     }
 
@@ -79,7 +79,7 @@ public class ArpgControlEventHandlers {
         double x,
         double y
     ) {
-        ArpgControlPointerChanged handler = this.pointerDown;
+        ArpgControlPointerChanged? handler = this.pointerDown;
         if (handler == null) { return false; }
         return handler(controlId, nodeId, button, modifiers, x, y);
     }
@@ -93,7 +93,7 @@ public class ArpgControlEventHandlers {
         double x,
         double y
     ) {
-        ArpgControlPointerChanged handler = this.pointerUp;
+        ArpgControlPointerChanged? handler = this.pointerUp;
         if (handler == null) { return false; }
         return handler(controlId, nodeId, button, modifiers, x, y);
     }
@@ -107,38 +107,38 @@ public class ArpgControlEventHandlers {
         double x,
         double y
     ) {
-        ArpgControlPointerChanged handler = this.pointerMove;
+        ArpgControlPointerChanged? handler = this.pointerMove;
         if (handler == null) { return false; }
         return handler(controlId, nodeId, button, modifiers, x, y);
     }
 
     // 触发焦点变化回调；未注册 handler 时为空操作。
     public void RaiseFocusChanged(string controlId, bool focused) {
-        ArpgControlFocusChanged handler = this.focusChanged;
+        ArpgControlFocusChanged? handler = this.focusChanged;
         if (handler != null) { handler(controlId, focused); }
     }
 
     // 触发拖动回调；未注册 handler 时为空操作。
     public void RaiseDragged(string controlId, double deltaX, double deltaY) {
-        ArpgControlDragged handler = this.dragged;
+        ArpgControlDragged? handler = this.dragged;
         if (handler != null) { handler(controlId, deltaX, deltaY); }
     }
 
     // 触发链接激活回调；未注册 handler 时为空操作。
     public void RaiseLink(string controlId, string link) {
-        ArpgControlLinkActivated handler = this.linkActivated;
+        ArpgControlLinkActivated? handler = this.linkActivated;
         if (handler != null) { handler(controlId, link); }
     }
 
     // 触发按钮激活回调；未注册 handler 时为空操作。
     public void RaiseActivated(string controlId) {
-        ArpgControlActivated handler = this.activated;
+        ArpgControlActivated? handler = this.activated;
         if (handler != null) { handler(controlId); }
     }
 
     // 触发数值变化回调；未注册 handler 时为空操作。
     public void RaiseValueChanged(string controlId, double newValue) {
-        ArpgControlValueChanged handler = this.valueChanged;
+        ArpgControlValueChanged? handler = this.valueChanged;
         if (handler != null) { handler(controlId, newValue); }
     }
 
@@ -148,7 +148,7 @@ public class ArpgControlEventHandlers {
         string name,
         string payload
     ) {
-        ArpgControlCustomEvent handler = this.customEvent;
+        ArpgControlCustomEvent? handler = this.customEvent;
         if (handler != null) { handler(controlId, name, payload); }
     }
 }

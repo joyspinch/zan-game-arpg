@@ -27,7 +27,7 @@ public class ArpgGrowthDefinition {
     // 返回第 index 个等级条目；index 须在 [0, LevelCount) 内。
     public ArpgGrowthLevel LevelAt(int index) { return this.levels[index]; }
     // 按等级精确匹配查找属性快照；该等级未定义时返回 null。
-    public ArpgAttributes AttributesFor(int level) {
+    public ArpgAttributes? AttributesFor(int level) {
         for (int i = 0; i < this.levels.Count; i = i + 1) {
             if (this.levels[i].Level() == level) {
                 return this.levels[i].Attributes();

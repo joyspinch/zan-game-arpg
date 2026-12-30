@@ -47,8 +47,8 @@ public class ArpgControlDefinition {
     public double minimum;
     public double maximum;
     public double currentValue;
-    public ArpgNineSlice nineSlice;
-    public ArpgDataSource dataSource;
+    public ArpgNineSlice? nineSlice;
+    public ArpgDataSource? dataSource;
     public List<ArpgNodeDefinition> nodes;
     public ArpgControlEventHandlers events;
 
@@ -185,9 +185,9 @@ public class ArpgControlDefinition {
     // 返回初始数值（已按范围钳制，默认 0）。
     public double Value() { return this.currentValue; }
     // 返回九宫格描述；未设置时为 null。
-    public ArpgNineSlice NineSlice() { return this.nineSlice; }
+    public ArpgNineSlice NineSlice() { return this.nineSlice!; }
     // 返回数据源；未设置时为 null（运行时继承窗口默认数据源）。
-    public ArpgDataSource DataSource() { return this.dataSource; }
+    public ArpgDataSource DataSource() { return this.dataSource!; }
     // 返回子节点定义数量。
     public int NodeCount() { return this.nodes.Count; }
     // 返回第 index 个子节点定义；index 须在 [0, NodeCount) 内。
