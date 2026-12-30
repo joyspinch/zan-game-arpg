@@ -8,7 +8,7 @@ public class ArpgSkillCastResult {
     public int status;
     public ArpgActor caster;
     public ArpgActor target;
-    public ArpgSkillDefinition skill;
+    public ArpgSkillDefinition? skill;
     public bool hit;
     public bool critical;
     public double damage;
@@ -17,7 +17,7 @@ public class ArpgSkillCastResult {
         int status,
         ArpgActor caster,
         ArpgActor target,
-        ArpgSkillDefinition skill
+        ArpgSkillDefinition? skill
     ) {
         this.status = status;
         this.caster = caster;
@@ -37,7 +37,7 @@ public class ArpgSkillCastResult {
     // 目标角色引用，无目标模式时可能为 null。
     public ArpgActor Target() { return this.target; }
     // 本次施放的技能定义。
-    public ArpgSkillDefinition Skill() { return this.skill; }
+    public ArpgSkillDefinition Skill() { return this.skill!; }
     // 是否命中（未命中时 damage 仍可能为 0）。
     public bool Hit() { return this.hit; }
     // 是否暴击。
