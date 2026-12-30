@@ -1,0 +1,4 @@
+
+namespace Zan.Game.Arpg;
+
+public delegate void ArpgRichTextLinkChanged(string windowId, string controlId, string link);

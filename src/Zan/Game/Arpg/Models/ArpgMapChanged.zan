@@ -1,0 +1,4 @@
+
+namespace Zan.Game.Arpg;
+
+public delegate void ArpgMapChanged(string previousMapId, string currentMapId, int portalId);

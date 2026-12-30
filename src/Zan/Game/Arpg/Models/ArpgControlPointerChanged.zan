@@ -1,0 +1,4 @@
+
+namespace Zan.Game.Arpg;
+
+public delegate bool ArpgControlPointerChanged(string controlId, string nodeId, int button, int modifiers, double x, double y);

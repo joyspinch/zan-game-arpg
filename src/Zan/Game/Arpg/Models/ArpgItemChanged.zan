@@ -1,0 +1,4 @@
+
+namespace Zan.Game.Arpg;
+
+public delegate void ArpgItemChanged(ArpgActor actor, ArpgItemDefinition item, int quantity);

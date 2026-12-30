@@ -1,0 +1,4 @@
+
+namespace Zan.Game.Arpg;
+
+public delegate void ArpgFocusChanged(bool focused);

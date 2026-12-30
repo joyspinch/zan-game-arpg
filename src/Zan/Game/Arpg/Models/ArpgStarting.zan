@@ -1,0 +1,4 @@
+
+namespace Zan.Game.Arpg;
+
+public delegate bool ArpgStarting(string arguments);

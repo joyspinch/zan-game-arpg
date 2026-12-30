@@ -1,0 +1,4 @@
+
+namespace Zan.Game.Arpg;
+
+public delegate void ArpgBuffChanged(ArpgActor actor, ArpgBuffInstance buff, bool added);

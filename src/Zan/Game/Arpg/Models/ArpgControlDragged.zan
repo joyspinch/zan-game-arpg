@@ -1,0 +1,4 @@
+
+namespace Zan.Game.Arpg;
+
+public delegate void ArpgControlDragged(string controlId, double deltaX, double deltaY);

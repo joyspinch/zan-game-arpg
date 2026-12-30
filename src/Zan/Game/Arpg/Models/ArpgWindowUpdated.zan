@@ -1,0 +1,4 @@
+
+namespace Zan.Game.Arpg;
+
+public delegate void ArpgWindowUpdated(string windowId, int deltaMilliseconds);

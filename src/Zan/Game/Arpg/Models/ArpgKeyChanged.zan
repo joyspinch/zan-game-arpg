@@ -1,0 +1,4 @@
+
+namespace Zan.Game.Arpg;
+
+public delegate void ArpgKeyChanged(int keycode, bool alt, bool shift, bool control);

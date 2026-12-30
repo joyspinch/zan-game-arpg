@@ -1,0 +1,4 @@
+
+namespace Zan.Game.Arpg;
+
+public delegate void ArpgMenuChanged(string menuName, string itemName, string payload);

@@ -1,0 +1,4 @@
+
+namespace Zan.Game.Arpg;
+
+public delegate void ArpgWindowCustomEvent(string windowId, string name, string payload);

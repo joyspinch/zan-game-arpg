@@ -1,0 +1,4 @@
+
+namespace Zan.Game.Arpg;
+
+public delegate void ArpgNodeCustomEvent(string nodeId, string name, string payload);

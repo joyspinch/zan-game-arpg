@@ -1,0 +1,4 @@
+
+namespace Zan.Game.Arpg;
+
+public delegate bool ArpgWindowPointerChanged(string windowId, string controlId, int button, int modifiers, double x, double y);

@@ -1,0 +1,4 @@
+
+namespace Zan.Game.Arpg;
+
+public delegate void ArpgTimedEvent(string name, string payload, int deltaMilliseconds, int elapsedMilliseconds);
