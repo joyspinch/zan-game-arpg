@@ -389,7 +389,7 @@ public class ArpgRichTextParser {
                     if (cb == 10 || cb == 35) { break; }
                     this.position = this.position + 1;
                 }
-                text.Append(this.input.Substring(runStart, this.position - runStart));
+                text.Append(new StringView((nint)this.input + (nint)runStart, this.position - runStart));
             }
         }
         this.AddText(text.ToString());
